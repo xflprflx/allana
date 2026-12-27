@@ -31,7 +31,8 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 #calm{display:none;position:fixed;right:18px;bottom:calc(22px + env(safe-area-inset-bottom));width:104px;height:104px;border-radius:50%;background:#bfefff;font-size:52px;box-shadow:0 6px 0 #5aa9c9}
 .chip{color:#3b2a63}.chip.on{color:#fff}#voices{display:none;position:fixed;inset:0;z-index:5;background:#fff;overflow:auto;padding:0 16px 40px}
 .vhead{position:sticky;top:0;background:#fff;display:flex;justify-content:space-between;align-items:center;padding-top:env(safe-area-inset-top)}
-#voices h3{margin:18px 0 4px}.line{border:2px solid #eee8fb;border-radius:14px;padding:8px 10px;margin:8px 0}.line.has{border-color:#57b368;background:#f1fbf2}.line p{margin:2px 0 8px}.line .chip,.line .file{display:inline-block;margin-right:6px}
+#voices h3{margin:18px 0 4px}.line{border:2px solid #eee8fb;border-radius:14px;padding:8px 10px;margin:8px 0}.line.has{border-color:#57b368;background:#f1fbf2}.line p{margin:2px 0 8px}.line .chip,.line .file{display:inline-block;margin:0 6px 6px 0}
+.line .rec.on{background:#e8334f;color:#fff}.take{margin-top:8px;padding-top:8px;border-top:2px dashed #ddd3f5}.line .lmsg{margin:6px 0 0;font-weight:bold;color:#c93d78}.lmsg:empty{display:none}
 #senhabox{display:none}#senha{font:inherit;padding:7px 10px;border:2px solid #ddd3f5;border-radius:10px;width:170px;user-select:text;-webkit-user-select:text}
 #vmsg{font-weight:bold;color:#2f8a43}
 .moral{font-size:20px;line-height:1.5;max-width:420px}
@@ -58,7 +59,7 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 <div class="row"><b>Vozes</b><button class="chip" id="openv">🎙️ Enviar áudios (<span id="vcount"></span>)</button></div>
 <button class="go" id="start">▶ Jogar</button></div>
 <div id="voices"><div class="vhead"><h2>🎙️ Vozes</h2><button class="chip on" id="closev">✔ Pronto</button></div>
-<p>Grave cada fala no gravador do celular e envie aqui. Onde não houver áudio, o jogo usa a voz do aparelho.</p><p id="vwhere"></p><div id="senhabox">🔒 Senha para gravar <input type="password" id="senha" autocomplete="current-password"></div><p id="vmsg"></p><div id="vlist"></div></div>
+<p>Toque em Gravar e fale, ou envie um áudio pronto. Onde não houver áudio, o jogo usa a voz do aparelho.</p><p id="vwhere"></p><div id="senhabox">🔒 Senha para gravar <input type="password" id="senha" autocomplete="current-password"></div><p id="vmsg"></p><div id="vlist"></div></div>
 <div id="ui"><div id="top"><div class="pill" id="tasks"></div><button class="pill" id="mute" aria-label="Som">🔊</button></div>
 <div id="talk"></div><div id="hp"></div><button id="calm" aria-label="Respirar fundo">🫧</button><button id="sword" aria-label="Espada">🗡️</button><button id="throw" aria-label="Jogar brinquedo">🧸<span id="bag">0</span></button></div>
 <div id="panel"></div>
@@ -452,18 +453,72 @@ async function removeVoice(id){
   else await store('readwrite',s=>s.delete(id)).catch(()=>{});
   delete custom[id];
 }
+/* ---------- gravação pelo microfone ---------- */
+const canRecord=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+const REC_MAX=30,RATE=22050,takes={};
+let rec=null,takeSrc=null;
+function redrawVoices(){const y=$('voices').scrollTop;drawVoices();$('voices').scrollTop=y}
+function lineMsg(id,msg){const e=document.querySelector(`.line[data-id="${id}"] .lmsg`);if(e)e.textContent=msg}
+function stopTake(){if(takeSrc){try{takeSrc.stop()}catch(e){}takeSrc=null}}
+/* converte para WAV mono, que toca em qualquer aparelho */
+async function toWav(blob){
+  const src=await decode(await blob.arrayBuffer()),off=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,Math.max(1,Math.ceil(Math.min(src.duration,REC_MAX)*RATE)),RATE),n=off.createBufferSource();
+  n.buffer=src;n.connect(off.destination);n.start();
+  const pcm=(await off.startRendering()).getChannelData(0),v=new DataView(new ArrayBuffer(44+pcm.length*2));
+  const txt=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  txt(0,'RIFF');v.setUint32(4,36+pcm.length*2,true);txt(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,RATE,true);v.setUint32(28,RATE*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);txt(36,'data');v.setUint32(40,pcm.length*2,true);
+  pcm.forEach((x,i)=>v.setInt16(44+i*2,Math.max(-1,Math.min(1,x))*32767,true));
+  return new Blob([v.buffer],{type:'audio/wav'});
+}
+async function startRec(id){
+  if(rec)return;
+  audioOn();flushVoice();stopTake();$('talk').style.display='none';
+  const r=rec={id};redrawVoices();lineMsg(id,'Abrindo o microfone...');
+  try{r.stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+  catch(e){if(rec!==r)return;rec=null;redrawVoices();lineMsg(id,e.name==='NotAllowedError'?'O microfone está bloqueado. Libere nas permissões do navegador.':'Não encontrei um microfone neste aparelho.');return}
+  const free=()=>r.stream.getTracks().forEach(t=>t.stop());
+  if(rec!==r){free();return}
+  const parts=[];
+  try{r.media=new MediaRecorder(r.stream);
+    r.media.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+    r.media.onstop=async()=>{clearInterval(r.timer);free();if(rec!==r)return;
+      let msg='';try{const wav=await toWav(new Blob(parts,{type:r.media.mimeType}));takes[id]={wav,buf:await decode(await wav.arrayBuffer())}}catch(e){msg='A gravação falhou. Tente de novo.'}
+      if(rec!==r)return;rec=null;redrawVoices();lineMsg(id,msg)};
+    r.media.start()}
+  catch(e){free();rec=null;redrawVoices();lineMsg(id,'Este navegador não conseguiu gravar. Use o envio de arquivo.');return}
+  delete takes[id];r.on=true;let s=0;redrawVoices();
+  const tick=()=>lineMsg(id,`🔴 Gravando... ${s} s (máximo ${REC_MAX})`);tick();
+  r.timer=setInterval(()=>{s++;tick();if(s>=REC_MAX)stopRec()},1000);
+}
+function stopRec(){if(rec&&rec.media&&rec.media.state==='recording')rec.media.stop()}
+function cancelRec(){const r=rec;rec=null;stopTake();if(!r)return;clearInterval(r.timer);if(r.media&&r.media.state==='recording')r.media.stop();if(r.stream)r.stream.getTracks().forEach(t=>t.stop())}
+function recorderUI(d,id){
+  d.dataset.id=id;if(!canRecord)return;
+  const on=rec&&rec.id===id,b=document.createElement('button');b.className='chip rec'+(on?' on':'');b.textContent=on?'⏹ Parar':'🎙️ Gravar';
+  b.disabled=!!rec&&(!on||!rec.on);b.onclick=()=>on?stopRec():startRec(id);d.querySelector('.file').before(b,' ');
+  const t=takes[id];if(!t||on)return;
+  const box_=document.createElement('div');box_.className='take';
+  box_.innerHTML='<button class="chip hear">▶ Ouvir gravação</button> <button class="chip on keep">✔ Salvar</button> <button class="chip drop">✖ Descartar</button>';
+  d.querySelector('.lmsg').before(box_);
+  box_.querySelector('.hear').onclick=()=>{if(rec)return;audioOn();flushVoice();stopTake();takeSrc=AC.createBufferSource();takeSrc.buffer=t.buf;takeSrc.connect(AC.destination);takeSrc.start()};
+  box_.querySelector('.drop').onclick=()=>{stopTake();delete takes[id];redrawVoices()};
+  box_.querySelector('.keep').onclick=async e=>{e.target.disabled=true;stopTake();lineMsg(id,'Salvando...');
+    try{const msg=await saveVoice(id,t.wav);delete takes[id];redrawVoices();lineMsg(id,msg)}catch(x){e.target.disabled=false;lineMsg(id,x.message)}};
+}
 function countVoices(){$('vcount').textContent=Object.keys(custom).length+' de '+LINES.length}
 function drawVoices(){
   const box_=$('vlist');box_.innerHTML='';let who='';
   [...LINES].sort((a,b)=>a[1].localeCompare(b[1])).forEach(([id,w,t])=>{
     if(w!==who){who=w;const h=document.createElement('h3');h.textContent=w;box_.append(h)}
     const d=document.createElement('div');d.className='line'+(custom[id]?' has':'');
-    d.innerHTML=`<p></p><label class="file">📤 ${custom[id]?'Trocar':'Enviar áudio'}<input type="file" accept="audio/*,.m4a,.mp3,.wav,.ogg" hidden></label><button class="chip play">▶ Ouvir</button>${custom[id]?'<button class="chip del">🗑 Apagar</button>':''}`;
+    d.innerHTML=`<p></p><label class="file">📤 ${custom[id]?'Trocar':'Enviar áudio'}<input type="file" accept="audio/*,.m4a,.mp3,.wav,.ogg" hidden></label><button class="chip play">▶ Ouvir</button>${custom[id]?'<button class="chip del">🗑 Apagar</button>':''}<p class="lmsg"></p>`;
+    recorderUI(d,id);
     d.querySelector('p').textContent=fmt(t);
     const redraw=msg=>{const y=$('voices').scrollTop;drawVoices();$('voices').scrollTop=y;$('vmsg').textContent=msg};
     d.querySelector('input').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;audioOn();$('vmsg').textContent='Enviando...';
       try{redraw(await saveVoice(id,f))}catch(x){$('vmsg').textContent=x.message}};
-    d.querySelector('.play').onclick=()=>{audioOn();flushVoice();const m=muted;muted=false;say(fmt(t));muted=m};
+    d.querySelector('.play').onclick=()=>{if(rec)return;audioOn();flushVoice();const m=muted;muted=false;say(fmt(t));muted=m};
     const del=d.querySelector('.del');if(del)del.onclick=async()=>{try{await removeVoice(id);redraw('Áudio apagado ✔')}catch(x){$('vmsg').textContent=x.message}};
     box_.append(d)});
   countVoices();
@@ -690,7 +745,7 @@ $('nophoto').onclick=()=>{cfg.photo=null;$('photo').value='';refresh()};
 $('name').oninput=e=>{cfg.name=e.target.value;save()};
 $('start').onclick=play;
 $('openv').onclick=()=>{audioOn();$('vmsg').textContent=cloudProblem;$('senhabox').style.display=cloudVoices?'block':'none';$('vwhere').textContent=cloudVoices?'Os áudios ficam na nuvem e tocam em qualquer aparelho que abrir este site.':'Aqui os áudios ficam salvos só neste aparelho.';$('voices').style.display='block';drawVoices()};
-$('closev').onclick=()=>{flushVoice();$('talk').style.display='none';$('voices').style.display='none'};
+$('closev').onclick=()=>{cancelRec();flushVoice();$('talk').style.display='none';$('voices').style.display='none'};
 loadVoices();
 document.querySelectorAll('[data-phase]').forEach(b=>b.onclick=()=>{startPhase=+b.dataset.phase;document.querySelectorAll('[data-phase]').forEach(o=>o.classList.toggle('on',o===b))});
 allana.position.set(0,0,1.5);mom.position.set(.9,0,-2.6);

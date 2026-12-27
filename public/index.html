@@ -400,7 +400,13 @@ const LINES=[
  ['sala_outra','Professora','Essa é outra palavrinha. Tente a outra!'],
  ['sala_pf','Allana','Por favor!'],
  ['sala_ob','Allana','Obrigada!'],
- ['sala_fim','Professora','Parabéns, {nome}! Você aprendeu as palavrinhas mágicas!']];
+ ['sala_fim','Professora','Parabéns, {nome}! Você aprendeu as palavrinhas mágicas!'],
+ ['sala_mon_oi','Monstrinho','Rá, rá, rá! Eu sou o Resmungão! Aqui ninguém fala palavrinha bonita!'],
+ ['sala_mon_prof','Professora','Um monstrinho na sala! As palavrinhas mágicas têm poder. Vamos usar!'],
+ ['sala_mon_ai1','Monstrinho','Ai, ai! Que cosquinha! Estou encolhendo!'],
+ ['sala_mon_ai2','Monstrinho','Oh, não! Estou ficando pequenininho!'],
+ ['sala_mon_amigo','Monstrinho','Que quentinho no coração! Por favor, posso brincar com vocês?'],
+ ['sala_claro','Professora','Claro que pode! Quem é gentil faz amigos!']];
 let AC,muted=false;
 function beep(f,d=.15,type='sine',when=0){if(!AC||muted)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(cur?.05:.14,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}
 const tada=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.25,'triangle',i*.12));
@@ -408,7 +414,7 @@ function audioOn(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext
 const custom={};
 const fmt=t=>t.split('{nome}').join(cfg.name.trim()||'Allana');
 let vq=[],cur=null;
-const PITCH={'Mamãe':1.1,'Fada Luz':1.55,'Professora':.95,'Coleguinha':1.45,'Allana':1.6,'Narração':1.1};
+const PITCH={'Mamãe':1.1,'Fada Luz':1.55,'Professora':.95,'Coleguinha':1.45,'Allana':1.6,'Narração':1.1,'Monstrinho':.55};
 function bestVoice(){const v=window.speechSynthesis?speechSynthesis.getVoices().filter(x=>/pt[-_]BR/i.test(x.lang)):[];return v.find(x=>/natural|neural|enhanced|premium|google|luciana|francisca/i.test(x.name))||v[0]}
 function stopCur(){if(!cur)return;try{cur.src&&cur.src.stop()}catch(e){}cur=null;try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 function flushVoice(){vq=[];stopCur()}
@@ -817,12 +823,12 @@ const kidFrown=frown(kid.userData.head);
 
 /* monstrinhos da discórdia */
 const minis=[];
-function makeMini(){const g=new THREE.Group(),red=own(0xe2503a,.8),dk=mat(0x8a1f1a,.8),inner=group(0,0,g);
+function makeMini(c1=0xe2503a,c2=0x8a1f1a){const g=new THREE.Group(),red=own(c1,.8),dk=own(c2,.8),inner=group(0,0,g);
   egg(.42,1,.95,.95,red,0,.52,0,inner);
   for(const s of[-1,1]){const h=mesh(new THREE.ConeGeometry(.09,.3,12),dk,s*.22,.96,0,inner);h.rotation.z=-s*.45;ball(.11,white,s*.15,.62,.34,inner);ball(.05,mat(0x111111,.2),s*.14,.6,.44,inner);
-    const b=box(.22,.055,.05,dk,s*.15,.75,.41,inner,.015);b.rotation.z=s*.5;egg(.13,1,.6,1.4,dk,s*.2,.08,.08,inner);const a=cap(.06,.22,dk,s*.43,.45,.08,inner);a.rotation.z=s*.9}
+    const b=box(.22,.055,.05,dk,s*.15,.75,.41,inner,.015);b.rotation.z=s*.5;(g.userData.brows||(g.userData.brows=[])).push(b);egg(.13,1,.6,1.4,dk,s*.2,.08,.08,inner);const a=cap(.06,.22,dk,s*.43,.45,.08,inner);a.rotation.z=s*.9}
   egg(.14,1.3,.5,.4,mat(0x3a0a10,.5),0,.4,.38,inner);for(const x of[-.08,0,.08])mesh(new THREE.ConeGeometry(.028,.07,8),white,x,.43,.44,inner).rotation.x=Math.PI;
-  sch.add(g);g.userData.inner=inner;return g}
+  sch.add(g);Object.assign(g.userData,{inner,skin:red,dark:dk});return g}
 [[-1,-7],[2.5,-13],[-2,-17],[1,-23],[-3,-25],[3,-32]].forEach((p,i)=>minis.push({m:makeMini(),hx:X0+p[0],hz:p[1],ph:i*1.7}));
 
 let lives=3,hurt=0,calm=0,calmCd=0,sc=0,flag={},angry=null,cloud=null;
@@ -923,10 +929,43 @@ const cls=group(0,0);cls.visible=false;
   for(let i=0;i<15;i++)box(.34,.4,.03,mat(cols[i%5],.8),X1-3.15+i*.45,3.45+Math.sin(i)*.05,-4.45,g,.02);
   const desk=(x,z,c)=>{box(1.25,.09,.8,lightWood,x,.72,z,g);for(const a of[-.53,.53])for(const b of[-.3,.3])cyl(.035,.035,.7,chrome,x+a,.35,z+b,g);box(.34,.03,.26,white,x-.2,.79,z,g);cyl(.07,.06,.16,mat(c,.4),x+.35,.85,z,g)};
   desk(X1-3,-2.2,cols[0]);desk(X1+3,-2.2,cols[3]);desk(X1-3.2,.2,cols[2]);desk(X1+3.2,.2,cols[1]);
+  desk(X1+.55,-2.3,cols[4]);
   cyl(1.7,1.7,.03,fabric('#7ec8f0',null,6,6),X1,.015,0,g);
 })();
 const crayons=new THREE.Group();box(.24,.18,.09,mat(0xffd93d,.5),0,0,0,crayons,.02);[0xe23d3d,0x3f8fe6,0x57b368].forEach((c,i)=>cyl(.022,.022,.13,mat(c,.5),-.07+i*.07,.14,0,crayons));
 const cookie=new THREE.Group();egg(.13,1,1,.3,mat(0xc98a45,.9),0,0,0,cookie);for(let i=0;i<5;i++)ball(.022,mat(0x4a2a12),Math.cos(i*1.3)*.065,Math.sin(i*1.3)*.065,.035,cookie);
+
+/* o Resmungão: monstrinho travesso que as palavrinhas mágicas amansam */
+const grump=makeMini(0x7fc241,0x3f7a26);cls.add(grump);grump.visible=false;
+const HOME={x:X1+.55,y:.82,z:-2.3},SIZES=[1.45,1.15,.85,.7];
+const orb=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthWrite:false,toneMapped:false}));orb.scale.setScalar(.6);orb.visible=false;cls.add(orb);
+const icons={};for(const [k,e] of[['pf','🙏'],['ob','💛']])icons[k]=tex(128,c=>{c.font='96px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(e,64,70)});
+const CONFETTI=[0xffe066,0xff7aa8,0x8ae6ff,0x9fe86a,0xc7a3ee];
+function resetGrump(){grump.visible=false;orb.visible=false;grump.userData.skin.color.set(0x7fc241);grump.userData.dark.color.set(0x3f7a26);grump.userData.brows.forEach(b=>b.visible=true)}
+function grumpArrives(){
+  grump.visible=true;grump.position.set(HOME.x,HOME.y,HOME.z);grump.scale.setScalar(.1);C.size=SIZES[0];shake=.45;
+  burst(new THREE.Vector3(HOME.x,1.6,HOME.z),45,[0x9fe86a,0xc7a3ee,0xffffff],4,3);[220,175,262,165].forEach((f,i)=>beep(f,.22,'square',i*.16));
+  sayId('sala_mon_oi');sayId('sala_mon_prof');after(()=>askScene(0));
+}
+function throwWord(word){orb.material.map=icons[word];orb.material.needsUpdate=true;orb.visible=true;C.fly=0;[520,660,880].forEach((f,i)=>beep(f,.18,'triangle',i*.1))}
+function befriend(){
+  C.friend=true;C.party=true;grump.userData.skin.color.set(0xff9ec4);grump.userData.dark.color.set(0xc7508a);grump.userData.brows.forEach(b=>b.visible=false);
+  burst(grump.position.clone().setY(1.4),60,CONFETTI,5,4);tada();sayId('sala_mon_amigo');sayId('sala_claro');after(classEnd);
+}
+function grumpStep(dt){
+  if(!grump.visible)return;
+  const m=grump.position,i=grump.userData.inner,hit=(C.hit=(C.hit||0)-dt)>0;
+  /* pula e corre de um lado para o outro; depois vira amigo e vem para perto */
+  const tx=C.friend?X1+.9:HOME.x+Math.sin(clock*1.7)*.4,tz=C.friend?.9:HOME.z+Math.sin(clock*2.9)*.1,k=Math.min(1,dt*4);
+  m.x+=(tx-m.x)*k;m.z+=(tz-m.z)*k;m.y+=((C.friend?0:HOME.y)-m.y)*k;
+  grump.scale.setScalar(grump.scale.x+(C.size-grump.scale.x)*Math.min(1,dt*6));
+  grump.rotation.y=hit?grump.rotation.y+dt*18:lerpA(grump.rotation.y,C.friend?-.3:Math.atan2(allana.position.x-m.x,allana.position.z-m.z),k);
+  i.position.y=Math.abs(Math.sin(clock*(C.friend?9:6)))*(C.friend?.35:.25);i.rotation.z=Math.sin(clock*6)*.16;
+  if(orb.visible){C.fly+=dt*1.5;const a=allana.position,t=Math.min(1,C.fly);
+    orb.position.set(a.x+(m.x-a.x)*t,1.5+(m.y+.6-1.5)*t+Math.sin(t*Math.PI)*.9,a.z+(m.z-a.z)*t);orb.material.rotation=t*6;
+    if(Math.random()<dt*40)burst(orb.position,1,[0xfff3b0,0xffc2ec],.5,.5);
+    if(t>=1){orb.visible=false;C.hit=.7;C.size=SIZES[C.stars];shake=.3;burst(orb.position,40,CONFETTI,4,3);beep(1200,.3,'triangle');beep(240,.3,'square',.05)}}
+}
 
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const WORDS={pf:{text:'Por favor!',icon:'🙏',label:'Por favor',test:/p(o|u|ro|or|ur)?\s*r?\s*fa?vo/},
@@ -941,7 +980,7 @@ const sayId=id=>say(line(id));
 function holdItem(item,who,hand){item.position.set(0,-.1,.08);who.userData.hands[hand].add(item);C.holder=who;C.hand=hand}
 const after=f=>{C.next=f;C.wait=.5};
 function leaveClass(){
-  stopEar();cls.visible=false;sch.add(teacher,kid);
+  stopEar();resetGrump();cls.visible=false;sch.add(teacher,kid);
   [crayons,cookie].forEach(o=>o.parent&&o.parent.remove(o));
   if(allana.userData.pack)allana.userData.pack.visible=true;
 }
@@ -959,7 +998,7 @@ function startClass(){
   C={stars:0,i:0};useButtons=!SR||navigator.onLine===false;
   $('sword').style.display=$('throw').style.display=$('calm').style.display='none';$('talk').style.display='none';
   cam.position.set(X1,cam.aspect<1?4.6:3.4,cam.aspect<1?8.8:5.6);hud();
-  sayId('sala_oi');after(()=>askScene(0));
+  resetGrump();sayId('sala_oi');after(grumpArrives);
 }
 function askScene(i){
   C.i=i;C.misses=0;C.open=false;const q_=SCENES[i];q_.set();q_.say.forEach(id=>{
@@ -1002,24 +1041,27 @@ function listen(){
 function win(together){
   C.open=false;const q_=SCENES[C.i];closePanel();
   if(together)sayId('sala_junto_'+q_.word);else if(!useButtons)say(WORDS[q_.word].text);
-  sayId('sala_isso');C.stars++;hud();tada();cheer=.9;
+  C.stars++;throwWord(q_.word);sayId('sala_isso');if(C.i<2)sayId('sala_mon_ai'+(C.i+1));hud();tada();cheer=.9;
   burst(allana.position.clone().setY(1.5),35,[0xffe066,0x8ae6ff,0xff9ee0],3,3);
-  after(C.i<SCENES.length-1?()=>askScene(C.i+1):classEnd);
+  after(C.i<SCENES.length-1?()=>askScene(C.i+1):befriend);
 }
 function classEnd(){
   state='cend';hud();sayId('sala_fim');$('panel').classList.remove('low');
-  panel(`<h1>🌟 Parabéns, ${me().replace(/[<>&]/g,'')}!</h1><p class="moral">Para pedir: <b>por favor</b> 🙏<br>Para agradecer: <b>obrigada</b> 💛</p><p class="stars">⭐⭐⭐</p><button class="go" id="again">Jogar de novo</button><button class="chip" id="home">Voltar ao menu</button>`);
+  panel(`<h1>🌟 Parabéns, ${me().replace(/[<>&]/g,'')}!</h1><p class="moral">Para pedir: <b>por favor</b> 🙏<br>Para agradecer: <b>obrigada</b> 💛</p><p>O Resmungão virou seu amigo! 💚</p><p class="stars">⭐⭐⭐</p><button class="go" id="again">Jogar de novo</button><button class="chip" id="home">Voltar ao menu</button>`);
   $('again').onclick=startClass;$('home').onclick=()=>location.reload();
 }
 function classStep(dt){
   if(C.next&&!talking()&&(C.wait-=dt)<=0){const f=C.next;C.next=null;f()}
   animate(teacher,0,dt);animate(kid,0,dt);
   if(cheer<=0)animate(allana,0,dt);
-  if(C.holder){const a=C.holder.userData.arms[C.hand];a.rotation.x=-1.15;C.holder.userData.elbows[C.hand].rotation.x=-.3}
+  grumpStep(dt);
+  if(C.party){[allana,teacher,kid].forEach((c,n)=>{const u=c.userData,j=Math.abs(Math.sin(clock*7+n));u.body.position.y=j*.25;u.arms.forEach((a,i)=>{a.rotation.z=(i?1:-1)*(2.2+j*.4);a.rotation.x=0})});
+    if(Math.random()<dt*14)burst(new THREE.Vector3(X1+(Math.random()-.5)*4,3,-1+Math.random()*1.5),2,CONFETTI,1.5,.5)}
+  if(C.holder&&!C.party){const a=C.holder.userData.arms[C.hand];a.rotation.x=-1.15;C.holder.userData.elbows[C.hand].rotation.x=-.3}
   const b=$('mic')||document.querySelector('.words');if(b)b.classList.toggle('wait',talking());
 }
 
 let last=performance.now();
 R.setAnimationLoop(t=>{const dt=Math.min(.05,(t-last)/1000);last=t;step(dt);R.render(scene,cam)});
-window.__t={get cls(){return{state,open:C.open,i:C.i,stars:C.stars,useButtons}},get school(){return{state,lives,x:allana.position.x,z:allana.position.z}},get busy(){return !!cast||shots.length>0},attack,near:()=>{monster.position.set(allana.position.x+1.4,0,allana.position.z+.3)},step,render:()=>R.render(scene,cam),stop:()=>R.setAnimationLoop(null),get s(){return{state,q,bag,hits,monsterOn,x:allana.position.x,z:allana.position.z}},go:(x,z)=>target=new THREE.Vector3(x,0,z),throwToy,give:n=>{bag=n;hud()}};
+window.__t={get cls(){return{grump:grump.visible?+grump.scale.x.toFixed(2):0,party:!!C.party,state,open:C.open,i:C.i,stars:C.stars,useButtons}},get school(){return{state,lives,x:allana.position.x,z:allana.position.z}},get busy(){return !!cast||shots.length>0},attack,near:()=>{monster.position.set(allana.position.x+1.4,0,allana.position.z+.3)},step,render:()=>R.render(scene,cam),stop:()=>R.setAnimationLoop(null),get s(){return{state,q,bag,hits,monsterOn,x:allana.position.x,z:allana.position.z}},go:(x,z)=>target=new THREE.Vector3(x,0,z),throwToy,give:n=>{bag=n;hud()}};
 </script></body></html>

@@ -33,6 +33,12 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 .vhead{position:sticky;top:0;background:#fff;display:flex;justify-content:space-between;align-items:center;padding-top:env(safe-area-inset-top)}
 #voices h3{margin:18px 0 4px}.line{border:2px solid #eee8fb;border-radius:14px;padding:8px 10px;margin:8px 0}.line.has{border-color:#57b368;background:#f1fbf2}.line p{margin:2px 0 8px}.line .chip,.line .file{display:inline-block;margin:0 6px 6px 0}
 .line .rec.on{background:#e8334f;color:#fff}.take{margin-top:8px;padding-top:8px;border-top:2px dashed #ddd3f5}.line .lmsg{margin:6px 0 0;font-weight:bold;color:#c93d78}.lmsg:empty{display:none}
+#micnote{display:none;margin:0 0 4px;font-size:13px}
+#mic{width:124px;height:124px;border-radius:50%;background:#ffd93d;font-size:60px;box-shadow:0 6px 0 #c99b00}
+#mic.on{background:#e8334f;box-shadow:0 0 0 12px #e8334f55;animation:pulse 1s infinite}@keyframes pulse{50%{box-shadow:0 0 0 24px #e8334f22}}
+.words{display:flex;gap:16px}.word{background:#fff;color:#3b2a63;border-radius:24px;width:140px;padding:12px;font-size:56px;box-shadow:0 5px 0 #0003}.word small{display:block;font-size:18px;font-weight:bold}.word:disabled{opacity:.35}
+@media(orientation:landscape) and (max-height:500px){#panel.low:has(#mic){align-items:flex-end;justify-content:center;padding:40px 20px 0}}
+.wait{opacity:.45}#panel .hint{font-weight:bold;text-shadow:0 1px 4px #000a;font-size:18px}
 #senhabox{display:none}#senha{font:inherit;padding:7px 10px;border:2px solid #ddd3f5;border-radius:10px;width:170px;user-select:text;-webkit-user-select:text}
 #vmsg{font-weight:bold;color:#2f8a43}
 .moral{font-size:20px;line-height:1.5;max-width:420px}
@@ -47,7 +53,8 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 .big:disabled{background:#8be08f}
 </style></head><body>
 <div id="menu"><h1>✨ O Dia da Allana</h1>
-<div class="row"><b>Fase</b><button class="chip on" data-phase="1">🏠 1. Acordar</button><button class="chip" data-phase="2">🏫 2. Escolinha</button></div>
+<div class="row"><b>Fase</b><button class="chip on" data-phase="1">🏠 1. Acordar</button><button class="chip" data-phase="2">🏫 2. Escolinha</button><button class="chip" data-phase="3">🙏 3. Boas maneiras</button></div>
+<p id="micnote">A fase 3 usa o microfone. Para entender a fala, o navegador pode enviá-la ao Google ou à Apple. Dá para jogar só com os botões.</p>
 <div class="row"><b>Nome</b><input id="name" maxlength="14"></div>
 <div class="row"><b>Pele</b><span class="row" id="skin" style="margin:0"></span></div>
 <div class="row"><b>Cabelo</b><span class="row" id="hair" style="margin:0"></span></div>
@@ -377,7 +384,23 @@ const LINES=[
  ['col_desculpa','Coleguinha','Desculpa! Vamos brincar juntos?'],
  ['pro_parem','Professora','Parem já! Brigar não resolve. Vamos conversar.'],
  ['nar_venceu','Narração','Parabéns! Quando alguém quer brigar, a gente não briga. A gente pede ajuda a um adulto.'],
- ['nar_perdeu','Narração','Sentir raiva é normal, mas brigar não resolve. Da próxima vez, respire fundo e peça ajuda a um adulto.']];
+ ['nar_perdeu','Narração','Sentir raiva é normal, mas brigar não resolve. Da próxima vez, respire fundo e peça ajuda a um adulto.'],
+ ['sala_oi','Professora','Bom dia, {nome}! Hoje vamos aprender as palavrinhas mágicas: por favor e obrigada!'],
+ ['sala_giz','Professora','Você quer o giz de cera para desenhar? Quando a gente pede, fala: por favor!'],
+ ['sala_fale_pf','Professora','Toque no microfone e fale: por favor!'],
+ ['sala_recebe','Professora','Aqui está o giz! Quando a gente ganha alguma coisa, fala: obrigada!'],
+ ['sala_fale_ob','Professora','Toque no microfone e fale: obrigada!'],
+ ['sala_lanche','Coleguinha','Quer um pedaço do meu biscoito?'],
+ ['sala_lanche_p','Professora','O colega dividiu o lanche com você. O que a gente fala?'],
+ ['sala_denovo','Professora','Quase! Vamos tentar mais uma vez.'],
+ ['sala_junto_pf','Professora','Vamos falar juntas: por favor!'],
+ ['sala_junto_ob','Professora','Vamos falar juntas: obrigada!'],
+ ['sala_isso','Professora','Muito bem! Que menina educada!'],
+ ['sala_botao','Narração','Toque na palavrinha certa!'],
+ ['sala_outra','Professora','Essa é outra palavrinha. Tente a outra!'],
+ ['sala_pf','Allana','Por favor!'],
+ ['sala_ob','Allana','Obrigada!'],
+ ['sala_fim','Professora','Parabéns, {nome}! Você aprendeu as palavrinhas mágicas!']];
 let AC,muted=false;
 function beep(f,d=.15,type='sine',when=0){if(!AC||muted)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(cur?.05:.14,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}
 const tada=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.25,'triangle',i*.12));
@@ -533,6 +556,7 @@ const QUESTS=[
 let phase=1,startPhase=1,swing=-1,swingHit=false,cheer=0,shake=0,sword,hasSword=false,state='menu',q=0,hits=0,target=null,sleepy=0,invul=0,clock=0,monsterOn=false;
 const me=()=>cfg.name.trim()||'Allana';
 function hud(){
+  if(phase===3){$('tasks').style.visibility='hidden';$('hp').textContent=state==='class'?'⭐'.repeat(C.stars):'';return}
   $('tasks').style.visibility=phase===2?'hidden':'visible';if(phase===2){$('hp').textContent=state==='sintro'||state==='school'?'❤️'.repeat(Math.max(0,lives)):'';return}
   $('tasks').innerHTML=['⏰','🪥','🍎','👕'].map((e,i)=>`<span class="${state!=='wake'&&i<=q?'ok':''}">${e}</span>`).join('');
   $('bag').textContent=bag;
@@ -638,7 +662,7 @@ function swordStep(dt){
 }
 function play(){
   audioOn();flushVoice();
-  $('menu').style.display='none';$('ui').style.display='block';mom.visible=true;if(startPhase===2){giveSword();startSchool();return}state='wake';
+  $('menu').style.display='none';$('ui').style.display='block';mom.visible=true;if(startPhase===3){startClass();return}if(startPhase===2){giveSword();startSchool();return}state='wake';
   allana.position.set(-2.6,.95,-1.6);allana.rotation.set(-Math.PI/2,0,0);mom.position.set(-.7,0,-1.8);mom.rotation.y=-1.3;
   say(`Bom dia, ${me()}! Acorda, filha, hoje tem escolinha!`);
   panel(`<button class="go wake">⏰ Acordar</button>`);$('panel').classList.add('low');hud();
@@ -693,13 +717,14 @@ function step(dt){
     const k=Math.min(1,dt*2.5);fairy.position.x+=(p.x+dx/d*off+Math.sin(clock*2)*.3-fairy.position.x)*k;fairy.position.z+=(p.z+dz/d*off+Math.cos(clock*2)*.3-fairy.position.z)*k;fairy.position.y=2.05+Math.sin(clock*3.3)*.18;
     wings.forEach((w,i)=>w.rotation.y=(i?1:-1)*Math.sin(clock*28)*.8);if(Math.random()<dt*9)burst(fairy.position,1,[0xffe9a0,0xffc2ec],.3,.1)}
   portal.visible=q===3&&state!=='menu';if(portal.visible){door.visible=false;rings.forEach((t,i)=>t.rotation.x+=dt*(1.5+i)*(i%2?-1:1));veil.material.opacity=.35+Math.sin(clock*5)*.12;if(Math.random()<dt*20)burst(new THREE.Vector3(11.3,.4+Math.random()*1.6,1.3+Math.random()*1.4),1,[0x8affd8,0xb58cff],.3,.8)}
-  if(hasSword&&Math.random()<dt*7){const v=new THREE.Vector3();sword.localToWorld(v.set(0,.3+Math.random()*.6,0));burst(v,1,[0x9fe8ff,0xffffff],.2,.3)}
+  if(hasSword&&phase!==3&&Math.random()<dt*7){const v=new THREE.Vector3();sword.localToWorld(v.set(0,.3+Math.random()*.6,0));burst(v,1,[0x9fe8ff,0xffffff],.2,.3)}
   if(cheer>0){cheer-=dt;const u=allana.userData;const j=Math.abs(Math.sin(cheer*8));u.body.position.y=j*.35;u.arms.forEach((a,i)=>{a.rotation.z=(i?1:-1)*2.5;a.rotation.x=0});u.knees.forEach(k=>k.rotation.x=(1-j)*.7)}
   if(state==='menu'){allana.rotation.y=Math.sin(clock*.8)*.7;animate(allana,0,dt)}
   if(state!=='wake')momStep(dt);
   if(phase===1&&state!=='play'&&state!=='menu'&&state!=='wake')animate(allana,0,dt);
   if(state==='school')move(dt);
   if(phase===2)schoolStep(dt);
+  if(phase===3)classStep(dt);
   if(state==='play'){
     move(dt);swordStep(dt);sleepy-=dt;invul-=dt;
     if(monsterOn){
@@ -720,6 +745,7 @@ function step(dt){
   if(state==='menu'){cx=allana.position.x;cz=allana.position.z;h=2.1;back=tall?6:4.4;ly=tall?-.2:1;if(!tall)cx+=.9}
   const k=state==='menu'?1:Math.min(1,dt*4);
   if(phase===2){cx=Math.max(X0-2.5,Math.min(X0+2.5,p.x));cz=p.z-1.2;if(state==='shelp'||state==='sangry'||state==='send'){const a=state==='sangry'&&!flag.stop?(cloud?cloud.position:allana.position):teacher.position;cz=(kid.position.z+a.z)/2;cx=(kid.position.x+a.x)/2;h=tall?6.5:4.2;back=tall?8.5:6}}
+  if(phase===3&&state!=='menu'){cx=X1;cz=-.6;h=tall?4.6:3.4;back=tall?9.4:6.2;ly=.9}
   sun.position.set(cx+6,9,cz+7);sun.target.position.set(cx,0,cz);
   if(phase===2&&state==='sangry'&&!cloud&&sc<2.2){cx=p.x;cz=p.z;h=2.4;back=tall?4.6:3.6;ly=1.35}
   cam.position.x+=(cx-cam.position.x)*k;cam.position.y+=(h-cam.position.y)*k;cam.position.z+=(cz+back-cam.position.z)*k;
@@ -747,7 +773,7 @@ $('start').onclick=play;
 $('openv').onclick=()=>{audioOn();$('vmsg').textContent=cloudProblem;$('senhabox').style.display=cloudVoices?'block':'none';$('vwhere').textContent=cloudVoices?'Os áudios ficam na nuvem e tocam em qualquer aparelho que abrir este site.':'Aqui os áudios ficam salvos só neste aparelho.';$('voices').style.display='block';drawVoices()};
 $('closev').onclick=()=>{cancelRec();flushVoice();$('talk').style.display='none';$('voices').style.display='none'};
 loadVoices();
-document.querySelectorAll('[data-phase]').forEach(b=>b.onclick=()=>{startPhase=+b.dataset.phase;document.querySelectorAll('[data-phase]').forEach(o=>o.classList.toggle('on',o===b))});
+document.querySelectorAll('[data-phase]').forEach(b=>b.onclick=()=>{startPhase=+b.dataset.phase;$('micnote').style.display=startPhase===3?'block':'none';document.querySelectorAll('[data-phase]').forEach(o=>o.classList.toggle('on',o===b))});
 allana.position.set(0,0,1.5);mom.position.set(.9,0,-2.6);
 try{const s=JSON.parse(localStorage.getItem('allana'));if(s){const ph=s.photo;s.photo=null;Object.assign(cfg,s);if(ph){const i=new Image();i.onload=()=>{cfg.photo=canvasFrom(i);refresh()};i.src=ph}}}catch(e){}
 $('name').value=cfg.name;mom.visible=false;refresh();
@@ -806,12 +832,12 @@ const face=(c,o)=>c.rotation.y=Math.atan2(o.position.x-c.position.x,o.position.z
 function snapCamera(){const p=allana.position,tall=cam.aspect<1;cam.position.set(p.x,tall?8.6:5.4,p.z+(tall?9.6:6.8))}
 function startSchool(){
   flushVoice();
-  phase=2;closePanel();$('panel').classList.remove('low');sch.visible=true;
+  leaveClass();phase=2;closePanel();$('panel').classList.remove('low');sch.visible=true;
   monsterOn=false;monster.visible=false;marker.visible=ring.visible=false;fairy.visible=false;portal.visible=false;door.visible=true;cast=null;swing=-1;slash.visible=false;cheer=0;target=null;q=0;
   shots.forEach(s=>{scene.remove(s.m);scene.remove(s.beam)});shots=[];
   lives=3;hurt=0;calm=0;calmCd=0;sc=0;flag={};
   if(sword)sword.visible=false;if(angry){angry.parent.remove(angry);angry=null}if(cloud){scene.remove(cloud);cloud=null}
-  allana.visible=true;kid.visible=true;
+  allana.visible=true;kid.visible=true;kidFrown.visible=true;
   /* roupa da escolinha */
   const u=allana.userData;u.clothes.map=fabric('#ffffff').map;u.clothes.color.set('#ffffff');u.pants.color.set('#2456c9');
   if(!u.pack){u.pack=group(0,0,u.body);box(.38,.42,.2,mat(0xff4fa0,.5),0,.88,-.29,u.pack,.08)}
@@ -836,8 +862,8 @@ function lesson(win){
   const n=me().replace(/[<>&]/g,'');
   const html=win?`<h1>🌟 Você conseguiu, ${n}!</h1><p class="moral">Quando alguém quer brigar, a gente não briga.<br><b>A gente pede ajuda a um adulto.</b></p><p class="stars">🤝💛</p>`
     :`<h1>💭 Lição do dia</h1><p class="moral">Sentir raiva é normal, mas brigar machuca e não resolve.<br><b>Respire fundo e peça ajuda a um adulto.</b></p><p class="stars">🫂</p>`;
-  panel(html+`<button class="go" id="again">${win?'Jogar de novo':'Tentar outra vez'}</button><button class="chip" id="home">Voltar ao menu</button>`);
-  $('again').onclick=startSchool;$('home').onclick=()=>location.reload();
+  panel(html+`<button class="go" id="toclass">Ir para a sala de aula ▶</button><button class="chip" id="again">${win?'Jogar de novo':'Tentar outra vez'}</button><button class="chip" id="home">Voltar ao menu</button>`);
+  $('again').onclick=startSchool;$('toclass').onclick=startClass;$('home').onclick=()=>location.reload();
   say(win?'Parabéns! Quando alguém quer brigar, a gente não briga. A gente pede ajuda a um adulto.':'Sentir raiva é normal, mas brigar não resolve. Da próxima vez, respire fundo e peça ajuda a um adulto.');
 }
 const once=(k,f)=>{if(!flag[k]){flag[k]=1;f()}};
@@ -883,7 +909,117 @@ function schoolStep(dt){
   }else if(state==='send'){animate(allana,0,dt);animate(teacher,0,dt);animate(kid,0,dt)}
 }
 
+/* ================= FASE 3: boas maneiras ================= */
+const X1=200;
+const cls=group(0,0);cls.visible=false;
+(function buildClass(){
+  const g=cls;
+  box(12,.2,9,wood('#d2a672',8,3,1),X1,-.1,-.5,g,.02);
+  box(12,4.4,.2,plaster('#cfe8d8','#c2e0cd'),X1,2.2,-4.6,g,.02);box(12,.18,.1,white,X1,.09,-4.45,g);
+  box(3.7,1.75,.08,darkWood,X1,2.15,-4.45,g);
+  mesh(new THREE.PlaneGeometry(3.5,1.55),textured(tex(512,(c,s)=>{c.fillStyle='#2f6b4f';c.fillRect(0,0,s,s);c.fillStyle='#fff';c.save();c.scale(1,3.5/1.55*.98);c.textAlign='center';c.textBaseline='middle';c.font='bold 62px sans-serif';c.fillText('Por favor 🙏',256,62);c.fillText('Obrigada 💛',256,166);c.restore()})),X1,2.15,-4.4,g);
+  for(const s of[-1,1]){const x=X1+s*3.4;box(1.5,1.3,.08,white,x,2.1,-4.46,g);mesh(new THREE.PlaneGeometry(1.35,1.15),sky,x,2.1,-4.41,g);box(.05,1.15,.04,white,x,2.1,-4.39,g)}
+  const cols=[0xf28b82,0xfbd05b,0x8fd18b,0x7ec8f0,0xc7a3ee];
+  for(let i=0;i<15;i++)box(.34,.4,.03,mat(cols[i%5],.8),X1-3.15+i*.45,3.45+Math.sin(i)*.05,-4.45,g,.02);
+  const desk=(x,z,c)=>{box(1.25,.09,.8,lightWood,x,.72,z,g);for(const a of[-.53,.53])for(const b of[-.3,.3])cyl(.035,.035,.7,chrome,x+a,.35,z+b,g);box(.34,.03,.26,white,x-.2,.79,z,g);cyl(.07,.06,.16,mat(c,.4),x+.35,.85,z,g)};
+  desk(X1-3,-2.2,cols[0]);desk(X1+3,-2.2,cols[3]);desk(X1-3.2,.2,cols[2]);desk(X1+3.2,.2,cols[1]);
+  cyl(1.7,1.7,.03,fabric('#7ec8f0',null,6,6),X1,.015,0,g);
+})();
+const crayons=new THREE.Group();box(.24,.18,.09,mat(0xffd93d,.5),0,0,0,crayons,.02);[0xe23d3d,0x3f8fe6,0x57b368].forEach((c,i)=>cyl(.022,.022,.13,mat(c,.5),-.07+i*.07,.14,0,crayons));
+const cookie=new THREE.Group();egg(.13,1,1,.3,mat(0xc98a45,.9),0,0,0,cookie);for(let i=0;i<5;i++)ball(.022,mat(0x4a2a12),Math.cos(i*1.3)*.065,Math.sin(i*1.3)*.065,.035,cookie);
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const WORDS={pf:{text:'Por favor!',icon:'🙏',label:'Por favor',test:/p(o|u|ro|or|ur)?\s*r?\s*fa?vo/},
+             ob:{text:'Obrigada!',icon:'💛',label:'Obrigada',test:/b[rl]?igad/}};
+const SCENES=[
+ {word:'pf',say:['sala_giz','sala_fale_pf'],set:()=>holdItem(crayons,teacher,1)},
+ {word:'ob',say:['sala_recebe','sala_fale_ob'],set:()=>holdItem(crayons,allana,0)},
+ {word:'ob',say:['sala_lanche','sala_lanche_p'],set:()=>holdItem(cookie,kid,0)}];
+let C={stars:0,i:0},ear=null,useButtons=false;
+const line=id=>fmt(LINES.find(l=>l[0]===id)[2]);
+const sayId=id=>say(line(id));
+function holdItem(item,who,hand){item.position.set(0,-.1,.08);who.userData.hands[hand].add(item);C.holder=who;C.hand=hand}
+const after=f=>{C.next=f;C.wait=.5};
+function leaveClass(){
+  stopEar();cls.visible=false;sch.add(teacher,kid);
+  [crayons,cookie].forEach(o=>o.parent&&o.parent.remove(o));
+  if(allana.userData.pack)allana.userData.pack.visible=true;
+}
+function startClass(){
+  flushVoice();stopEar();phase=3;state='class';closePanel();
+  sch.visible=false;cls.visible=true;cls.add(teacher,kid);
+  monsterOn=false;monster.visible=false;marker.visible=ring.visible=false;fairy.visible=false;portal.visible=false;cast=null;swing=-1;slash.visible=false;cheer=0;target=null;shake=0;
+  shots.forEach(x=>{scene.remove(x.m);scene.remove(x.beam)});shots=[];
+  if(sword)sword.visible=false;if(angry){angry.parent.remove(angry);angry=null}if(cloud){scene.remove(cloud);cloud=null}
+  const u=allana.userData;u.clothes.map=fabric('#ffffff').map;u.clothes.color.set('#ffffff');u.pants.color.set('#2456c9');if(u.pack)u.pack.visible=false;u.body.position.x=0;
+  allana.visible=kid.visible=true;kidFrown.visible=false;
+  allana.position.set(X1+.25,0,.3);teacher.position.set(X1-1.15,0,-.3);kid.position.set(X1+1.45,0,-.5);
+  face(teacher,allana);face(kid,allana);allana.rotation.set(0,-.35,0);
+  [crayons,cookie].forEach(o=>o.parent&&o.parent.remove(o));
+  C={stars:0,i:0};useButtons=!SR||navigator.onLine===false;
+  $('sword').style.display=$('throw').style.display=$('calm').style.display='none';$('talk').style.display='none';
+  cam.position.set(X1,cam.aspect<1?4.6:3.4,cam.aspect<1?8.8:5.6);hud();
+  sayId('sala_oi');after(()=>askScene(0));
+}
+function askScene(i){
+  C.i=i;C.misses=0;C.open=false;const q_=SCENES[i];q_.set();q_.say.forEach(id=>{
+    /* sem microfone, troca o convite de falar pelo convite de tocar */
+    sayId(useButtons&&id.startsWith('sala_fale')?'sala_botao':id)});
+  showAnswer();
+}
+function showAnswer(){
+  C.open=true;
+  const q_=SCENES[C.i];
+  panel(useButtons
+    ?`<div class="words">${Object.entries(WORDS).map(([k,w])=>`<button class="word" data-w="${k}">${w.icon}<small>${w.label}</small></button>`).join('')}</div>`
+    :`<button id="mic" aria-label="Falar">🎙️</button><p class="hint" id="hint">Toque e fale</p><button class="chip" id="nomic">👆 Usar botões</button>`);
+  $('panel').classList.add('low');
+  if(useButtons){document.querySelectorAll('.word').forEach(b=>b.onclick=()=>{
+      if(!C.open||talking())return;const w=WORDS[b.dataset.w];say(w.text);
+      if(b.dataset.w===q_.word)win(false);else{b.disabled=true;sayId('sala_outra')}})}
+  else{$('mic').onclick=listen;$('nomic').onclick=()=>{stopEar();useButtons=true;flushVoice();sayId('sala_botao');showAnswer()}}
+}
+function stopEar(){const e=ear;ear=null;if(!e)return;clearTimeout(e.timer);try{e.r.abort()}catch(x){}}
+function listen(){
+  if(!C.open||talking())return;if(ear){try{ear.r.stop()}catch(e){}return}
+  const q_=SCENES[C.i],e=ear={heard:''};
+  const finish=(ok,broken)=>{if(ear!==e)return;stopEar();if(ok)return win(false);
+    if(broken){useButtons=true;sayId('sala_botao');showAnswer();return}
+    $('mic').className='';$('hint').textContent='Toque e fale';
+    if(++C.misses>=2)win(true);else sayId('sala_denovo')};
+  try{
+    const r=e.r=new SR();r.lang='pt-BR';r.interimResults=true;r.maxAlternatives=5;
+    r.onresult=ev=>{for(const res of ev.results)for(const alt of res)e.heard+=' '+alt.transcript;
+      if(WORDS[q_.word].test.test(e.heard.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()))finish(true)};
+    r.onerror=ev=>{if(['not-allowed','service-not-allowed','audio-capture','network','language-not-supported'].includes(ev.error))finish(false,true)};
+    r.onstart=()=>{if(ear!==e)return;clearTimeout(e.timer);e.timer=setTimeout(()=>{try{r.stop()}catch(x){}e.timer=setTimeout(()=>finish(false),2000)},6000)};
+    r.onend=()=>finish(false);
+    /* se o navegador não responder nada, vai para os botões */
+    e.timer=setTimeout(()=>finish(false,true),20000);
+    r.start();$('mic').className='on';$('hint').textContent='Estou ouvindo...';
+  }catch(x){finish(false,true)}
+}
+function win(together){
+  C.open=false;const q_=SCENES[C.i];closePanel();
+  if(together)sayId('sala_junto_'+q_.word);else if(!useButtons)say(WORDS[q_.word].text);
+  sayId('sala_isso');C.stars++;hud();tada();cheer=.9;
+  burst(allana.position.clone().setY(1.5),35,[0xffe066,0x8ae6ff,0xff9ee0],3,3);
+  after(C.i<SCENES.length-1?()=>askScene(C.i+1):classEnd);
+}
+function classEnd(){
+  state='cend';hud();sayId('sala_fim');$('panel').classList.remove('low');
+  panel(`<h1>🌟 Parabéns, ${me().replace(/[<>&]/g,'')}!</h1><p class="moral">Para pedir: <b>por favor</b> 🙏<br>Para agradecer: <b>obrigada</b> 💛</p><p class="stars">⭐⭐⭐</p><button class="go" id="again">Jogar de novo</button><button class="chip" id="home">Voltar ao menu</button>`);
+  $('again').onclick=startClass;$('home').onclick=()=>location.reload();
+}
+function classStep(dt){
+  if(C.next&&!talking()&&(C.wait-=dt)<=0){const f=C.next;C.next=null;f()}
+  animate(teacher,0,dt);animate(kid,0,dt);
+  if(cheer<=0)animate(allana,0,dt);
+  if(C.holder){const a=C.holder.userData.arms[C.hand];a.rotation.x=-1.15;C.holder.userData.elbows[C.hand].rotation.x=-.3}
+  const b=$('mic')||document.querySelector('.words');if(b)b.classList.toggle('wait',talking());
+}
+
 let last=performance.now();
 R.setAnimationLoop(t=>{const dt=Math.min(.05,(t-last)/1000);last=t;step(dt);R.render(scene,cam)});
-window.__t={get school(){return{state,lives,x:allana.position.x,z:allana.position.z}},get busy(){return !!cast||shots.length>0},attack,near:()=>{monster.position.set(allana.position.x+1.4,0,allana.position.z+.3)},step,render:()=>R.render(scene,cam),stop:()=>R.setAnimationLoop(null),get s(){return{state,q,bag,hits,monsterOn,x:allana.position.x,z:allana.position.z}},go:(x,z)=>target=new THREE.Vector3(x,0,z),throwToy,give:n=>{bag=n;hud()}};
+window.__t={get cls(){return{state,open:C.open,i:C.i,stars:C.stars,useButtons}},get school(){return{state,lives,x:allana.position.x,z:allana.position.z}},get busy(){return !!cast||shots.length>0},attack,near:()=>{monster.position.set(allana.position.x+1.4,0,allana.position.z+.3)},step,render:()=>R.render(scene,cam),stop:()=>R.setAnimationLoop(null),get s(){return{state,q,bag,hits,monsterOn,x:allana.position.x,z:allana.position.z}},go:(x,z)=>target=new THREE.Vector3(x,0,z),throwToy,give:n=>{bag=n;hud()}};
 </script></body></html>

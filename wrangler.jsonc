@@ -1,0 +1,9 @@
+// Publicação na Cloudflare (Worker "allana"). Cada push na main publica de novo.
+// O segredo SENHA é criado no painel e não fica aqui.
+{
+  "name": "allana",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "kv_namespaces": [{ "binding": "VOZES", "id": "b0f64261c22e4b0eb3dc0abdb34e2850" }]
+}

@@ -42,6 +42,10 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 .act{pointer-events:auto;width:108px;background:#fff;color:#3b2a63;border-radius:22px;padding:6px 3px;font-size:40px;box-shadow:0 5px 0 #0003}.act small{display:block;font-size:13px;font-weight:bold;line-height:1.1}.act.on{background:#ffd93d}.act:active{transform:translateY(3px)}
 #act-love{background:#ffd3e6}
 @media(orientation:landscape) and (max-height:500px){#acts{left:auto;right:12px;top:64px;bottom:8px;flex-direction:column}.act{width:96px;font-size:30px}}
+#brake{display:none;position:fixed;left:50%;margin-left:-64px;bottom:calc(18px + env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;background:#e8334f;color:#fff;font-size:44px;font-weight:bold;box-shadow:0 7px 0 #a61f38;border:6px solid #fff}
+#brake small{display:block;font-size:19px}#brake:active{transform:translateY(5px);box-shadow:0 2px 0 #a61f38}#brake.hint{animation:pulse 1s infinite}
+#nexthouse{display:none;position:fixed;left:8px;top:calc(8px + env(safe-area-inset-top));align-items:center;gap:8px;background:#fff;border-radius:30px;padding:6px 14px 6px 8px;font-size:26px}#nexthouse i{display:block;width:34px;height:34px;border-radius:50%;border:3px solid #3b2a63}
+@media(orientation:landscape) and (max-height:500px){#brake{left:auto;right:20px;margin:0;width:112px;height:112px}}
 body.chase #hp{bottom:auto;top:calc(8px + env(safe-area-inset-top));font-size:20px}
 .wait{opacity:.45}#panel .hint{font-weight:bold;text-shadow:0 1px 4px #000a;font-size:18px}
 #senhabox{display:none}#senha{font:inherit;padding:7px 10px;border:2px solid #ddd3f5;border-radius:10px;width:170px;user-select:text;-webkit-user-select:text}
@@ -58,7 +62,7 @@ body.chase #hp{bottom:auto;top:calc(8px + env(safe-area-inset-top));font-size:20
 .big:disabled{background:#8be08f}
 </style></head><body>
 <div id="menu"><h1>✨ O Dia da Allana</h1>
-<div class="row"><b>Fase</b><button class="chip on" data-phase="1">🏠 1. Acordar</button><button class="chip" data-phase="2">🏫 2. Escolinha</button><button class="chip" data-phase="3">🙏 3. Boas maneiras</button><button class="chip" data-phase="4">🛝 4. Recreio</button></div>
+<div class="row"><b>Fase</b><button class="chip on" data-phase="1">🏠 1. Acordar</button><button class="chip" data-phase="2">🏫 2. Escolinha</button><button class="chip" data-phase="3">🙏 3. Boas maneiras</button><button class="chip" data-phase="4">🛝 4. Recreio</button><button class="chip" data-phase="5">🚐 5. Volta de van</button></div>
 <p id="micnote">A fase 3 usa o microfone. Para entender a fala, o navegador pode enviá-la ao Google ou à Apple. Dá para jogar só com os botões.</p>
 <div class="row"><b>Nome</b><input id="name" maxlength="14"></div>
 <div class="row"><b>Pele</b><span class="row" id="skin" style="margin:0"></span></div>
@@ -73,7 +77,7 @@ body.chase #hp{bottom:auto;top:calc(8px + env(safe-area-inset-top));font-size:20
 <div id="voices"><div class="vhead"><h2>🎙️ Vozes</h2><button class="chip on" id="closev">✔ Pronto</button></div>
 <p>Toque em Gravar e fale, ou envie um áudio pronto. Onde não houver áudio, o jogo usa a voz do aparelho.</p><p id="vwhere"></p><div id="senhabox">🔒 Senha para gravar <input type="password" id="senha" autocomplete="current-password"></div><p id="vmsg"></p><div id="vlist"></div></div>
 <div id="ui"><div id="top"><div class="pill" id="tasks"></div><button class="pill" id="mute" aria-label="Som">🔊</button></div>
-<div id="talk"></div><div id="hp"></div><div id="acts"><button class="act" id="act-teacher">👩‍🏫<small>Chamar a professora</small></button><button class="act" id="act-love">💖<small>Poder do amor</small></button><button class="act" id="act-fight">😠<small>Entrar na confusão</small></button></div><button id="calm" aria-label="Respirar fundo">🫧</button><button id="sword" aria-label="Espada">🗡️</button><button id="throw" aria-label="Jogar brinquedo">🧸<span id="bag">0</span></button></div>
+<div id="talk"></div><div id="hp"></div><div id="nexthouse">🏠<i></i></div><button id="brake" aria-label="Parar a van">✋<small>PARAR</small></button><div id="acts"><button class="act" id="act-teacher">👩‍🏫<small>Chamar a professora</small></button><button class="act" id="act-love">💖<small>Poder do amor</small></button><button class="act" id="act-fight">😠<small>Entrar na confusão</small></button></div><button id="calm" aria-label="Respirar fundo">🫧</button><button id="sword" aria-label="Espada">🗡️</button><button id="throw" aria-label="Jogar brinquedo">🧸<span id="bag">0</span></button></div>
 <div id="panel"></div>
 <script>/**
  * @license
@@ -431,7 +435,20 @@ const LINES=[
  ['rec_fim_briga','Narração','Sentir raiva é normal, mas brigar não resolve. Vamos tentar outro jeito?'],
  ['rec_fuja','Narração','Corra, {nome}! Toque no chão para fugir e desviar das monstrinhas!'],
  ['rec_pegou','Narração','Ai! Uma monstrinha encostou em você. Continue desviando!'],
- ['rec_vaprof','Narração','Corra até a professora! Siga a seta amarela.']];
+ ['rec_vaprof','Narração','Corra até a professora! Siga a seta amarela.'],
+ ['van_oi','Tio da van','Oi, {nome}! Me ajuda? Aperte o botão vermelho para parar na casa de cada coleguinha!'],
+ ['van_rosa','Tio da van','Agora é a casa cor-de-rosa!'],
+ ['van_agua','Tio da van','Agora é a casa verde-água!'],
+ ['van_amarela','Tio da van','Agora é a casa amarela!'],
+ ['van_vermelha','Tio da van','Agora é a casa vermelha!'],
+ ['van_roxa','Tio da van','Agora é a sua casa, a roxa!'],
+ ['van_isso','Tio da van','Isso! Paramos certinho!'],
+ ['van_outra','Tio da van','Essa ainda não é. Olhe a cor da casa!'],
+ ['van_passou','Tio da van','Ops, passamos! Vamos voltar um pouquinho.'],
+ ['van_tchau','Coleguinha','Obrigada, tio! Tchau, {nome}! Até amanhã!'],
+ ['van_adeus','Allana','Obrigada, tio! Tchau!'],
+ ['van_mae','Mamãe','Oi, filha! Que saudade! Como foi o seu dia?'],
+ ['van_fim','Narração','Parabéns, {nome}! Todo mundo chegou em casa. Que dia incrível!']];
 let AC,muted=false;
 function beep(f,d=.15,type='sine',when=0){if(!AC||muted)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(cur?.05:.14,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}
 const tada=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.25,'triangle',i*.12));
@@ -439,7 +456,7 @@ function audioOn(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext
 const custom={};
 const fmt=t=>t.split('{nome}').join(cfg.name.trim()||'Allana');
 let vq=[],cur=null;
-const PITCH={'Mamãe':1.1,'Fada Luz':1.55,'Professora':.95,'Coleguinha':1.45,'Allana':1.6,'Narração':1.1,'Monstrinho':.55};
+const PITCH={'Mamãe':1.1,'Fada Luz':1.55,'Professora':.95,'Coleguinha':1.45,'Allana':1.6,'Narração':1.1,'Monstrinho':.55,'Tio da van':.75};
 function bestVoice(){const v=window.speechSynthesis?speechSynthesis.getVoices().filter(x=>/pt[-_]BR/i.test(x.lang)):[];return v.find(x=>/natural|neural|enhanced|premium|google|luciana|francisca/i.test(x.name))||v[0]}
 function stopCur(){if(!cur)return;try{cur.src&&cur.src.stop()}catch(e){}cur=null;try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 function flushVoice(){vq=[];stopCur()}
@@ -587,6 +604,7 @@ const QUESTS=[
 let phase=1,startPhase=1,swing=-1,swingHit=false,cheer=0,shake=0,sword,hasSword=false,state='menu',q=0,hits=0,target=null,sleepy=0,invul=0,clock=0,monsterOn=false;
 const me=()=>cfg.name.trim()||'Allana';
 function hud(){
+  if(phase===5){$('tasks').style.visibility='hidden';$('hp').textContent='';return}
   if(phase===4){$('tasks').style.visibility='hidden';$('hp').textContent=state==='yard'&&Y.step==='chase'?'💖'.repeat(Y.hits):'';return}
   if(phase===3){$('tasks').style.visibility='hidden';$('hp').textContent=state==='class'?'⭐'.repeat(C.stars):'';return}
   $('tasks').style.visibility=phase===2?'hidden':'visible';if(phase===2){$('hp').textContent=state==='sintro'||state==='school'?'❤️'.repeat(Math.max(0,lives)):'';return}
@@ -694,7 +712,7 @@ function swordStep(dt){
 }
 function play(){
   audioOn();flushVoice();
-  $('menu').style.display='none';$('ui').style.display='block';mom.visible=true;if(startPhase===4){startYard();return}if(startPhase===3){startClass();return}if(startPhase===2){giveSword();startSchool();return}state='wake';
+  $('menu').style.display='none';$('ui').style.display='block';mom.visible=true;if(startPhase===5){startVan();return}if(startPhase===4){startYard();return}if(startPhase===3){startClass();return}if(startPhase===2){giveSword();startSchool();return}state='wake';
   allana.position.set(-2.6,.95,-1.6);allana.rotation.set(-Math.PI/2,0,0);mom.position.set(-.7,0,-1.8);mom.rotation.y=-1.3;
   say(`Bom dia, ${me()}! Acorda, filha, hoje tem escolinha!`);
   panel(`<button class="go wake">⏰ Acordar</button>`);$('panel').classList.add('low');hud();
@@ -759,6 +777,7 @@ function step(dt){
   if(phase===2)schoolStep(dt);
   if(phase===3)classStep(dt);
   if(phase===4)yardStep(dt);
+  if(phase===5)vanStep(dt);
   if(state==='play'){
     move(dt);swordStep(dt);sleepy-=dt;invul-=dt;
     if(monsterOn){
@@ -782,6 +801,7 @@ function step(dt){
   if(phase===3&&state!=='menu'){cx=X1;cz=-.6;h=tall?4.6:3.4;back=tall?9.4:6.2;ly=.9}
   if(phase===4&&state!=='menu'){cx=X2;cz=tall?.1:0;h=tall?5:3.8;back=tall?8.7:6.4;ly=tall?.2:.5;
     if(['chase','teacher','sorry'].includes(Y.step)){cx=Math.max(X2-2.2,Math.min(X2+2.2,p.x));cz=Math.max(-2,Math.min(1.2,p.z))*.7+(tall?.5:.3);h=tall?8:5.2;back=tall?10:7;ly=0}}
+  if(phase===5&&state!=='menu'){cx=van.position.x+(['walk','bye','end'].includes(V.step)?2:tall?.7:.6);cz=-1.4;h=tall?8:5.6;back=tall?13.5:9.2;ly=tall?.4:1}
   sun.position.set(cx+6,9,cz+7);sun.target.position.set(cx,0,cz);
   if(phase===2&&state==='sangry'&&!cloud&&sc<2.2){cx=p.x;cz=p.z;h=2.4;back=tall?4.6:3.6;ly=1.35}
   cam.position.x+=(cx-cam.position.x)*k;cam.position.y+=(h-cam.position.y)*k;cam.position.z+=(cz+back-cam.position.z)*k;
@@ -1241,8 +1261,8 @@ function yardEnd(how){
   const n=me().replace(/[<>&]/g,''),txt={amor:['💖 Que coração grande, '+n+'!','Gentileza também é um poder.<br><b>Se continuarem incomodando, chame um adulto.</b>'],
     prof:['🌟 Muito bem, '+n+'!','Quando incomodam você,<br><b>pedir ajuda a um adulto é ter coragem.</b>'],
     briga:['💭 Lição do dia','Sentir raiva é normal, mas brigar machuca e não resolve.<br><b>Vamos tentar outro jeito?</b>']}[how];
-  panel(`<h1>${txt[0]}</h1><p class="moral">${txt[1]}</p><p class="stars">${how==='briga'?'🫂':'🤝💛'}</p><button class="go" id="again">${how==='briga'?'Tentar outro jeito':'Escolher outro jeito'}</button><button class="chip" id="home">Voltar ao menu</button>`);
-  $('again').onclick=seatMonsters;$('home').onclick=()=>location.reload();
+  panel(`<h1>${txt[0]}</h1><p class="moral">${txt[1]}</p><p class="stars">${how==='briga'?'🫂':'🤝💛'}</p>${how==='briga'?'':'<button class="go" id="tovan">Voltar para casa de van ▶</button>'}<button class="${how==='briga'?'go':'chip'}" id="again">${how==='briga'?'Tentar outro jeito':'Escolher outro jeito'}</button><button class="chip" id="home">Voltar ao menu</button>`);
+  $('again').onclick=seatMonsters;if($('tovan'))$('tovan').onclick=startVan;$('home').onclick=()=>location.reload();
 }
 function sit(){
   const u=allana.userData;u.body.position.y=-.1;u.legs.forEach(l=>l.rotation.x=-1.45);u.knees.forEach(k=>k.rotation.x=1.45);
@@ -1302,7 +1322,113 @@ function yardStep(dt){
   }
 }
 
+/* ================= FASE 5: a volta de van ================= */
+const X3=400,GAP=6.5,VSPEED=1.9,ZONE=1.7;
+const road=group(0,0);road.visible=false;
+const PAINT={rosa:0xff6fae,agua:0x2fd0b8,amarela:0xffd93d,vermelha:0xe8332e,roxa:0x8e5bff,branca:0xf4f0e8,marrom:0x9a6a45,cinza:0x9aa2ad};
+/* casas em ordem de passagem; dono = quem desce ali (4 é a Allana) */
+const HOUSES=[['branca'],['rosa',0],['marrom'],['agua',1],['cinza'],['amarela',2],['branca'],['vermelha',3],['marrom'],['roxa',4]].map(([color,owner],i)=>({color,owner,x:X3+7+i*GAP}));
+(function buildStreet(){
+  const g=road,len=HOUSES.length*GAP+40,mid=X3+len/2-20;
+  mesh(new THREE.PlaneGeometry(len+30,50),0x74b45c,mid,-.06,-6,g).rotation.x=-Math.PI/2;
+  box(len,.06,3.2,mat(0x5b6270,.9),mid,-.02,.2,g,.02);box(len,.1,1,mat(0xc9c4ba,.9),mid,0,-1.9,g,.02);
+  for(let x=X3-14;x<X3+len-22;x+=2.2)box(1,.02,.14,white,x,.02,1.25,g,.01);
+  HOUSES.forEach((h,i)=>{
+    const c=mat(PAINT[h.color],.85),x=h.x;
+    box(2.8,2.8,1.6,c,x,1.4,-4.4,g,.1);const roof=mesh(new THREE.ConeGeometry(2.25,1.4,4),mat(PAINT[h.color],.5),x,3.5,-4.4,g);roof.rotation.y=Math.PI/4;roof.scale.z=.7;
+    box(.75,1.3,.08,wood('#8a5a36',3),x,.65,-3.57,g);ball(.05,gold,x+.24,.65,-3.5,g);
+    for(const s of[-.9,.9]){box(.62,.62,.06,white,x+s,1.15,-3.58,g);mesh(new THREE.PlaneGeometry(.5,.5),sky,x+s,1.15,-3.54,g)}
+    const tx=x+GAP/2;cyl(.14,.18,1,darkWood,tx,.5,-4.6,g);ball(.65,mat(0x4f9e47,.95),tx,1.5,-4.6,g);
+  });
+})();
+const van=new THREE.Group();road.add(van);
+const wheels=[];
+(function buildVan(){
+  const yellow=mat(0xffc21f,.45),dark=mat(0x2b2f38,.8);
+  box(4.6,1.0,1.7,yellow,0,.9,0,van,.25);box(4.62,.14,1.72,dark,0,1.05,0,van,.04);
+  box(4.7,.16,1.8,yellow,0,3.05,0,van,.07);
+  for(const x of[-2.2,-.75,.75,1.45,2.2])for(const z of[-.8,.8])box(.09,1.65,.09,yellow,x,2.2,z,van,.03);
+  box(.55,.45,1.6,yellow,2.45,.75,0,van,.18);ball(.12,own(0xfff6c0,.3,{emissive:0x8a7a20}),2.72,.8,.55,van);
+  const sign=mesh(new THREE.PlaneGeometry(2.2,.34),textured(tex(512,(c,s)=>{c.fillStyle='#fff';c.fillRect(0,0,s,s);c.fillStyle='#3b2a63';c.save();c.scale(1,6.4);c.font='bold 70px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('ESCOLAR',256,42);c.restore()})),-.4,.75,.865,van);sign.castShadow=false;
+  for(const x of[-1.5,1.55])for(const z of[-.82,.82]){const w=group(0,z,van);w.position.set(x,.42,z);mesh(new THREE.CylinderGeometry(.42,.42,.28,24),dark,0,0,0,w).rotation.x=Math.PI/2;box(.45,.1,.3,chrome,0,0,0,w,.02);wheels.push(w)}
+})();
+const driver=person({adult:true,skin:'#9c6440',hair:'#1a120c',style:'curto',eyes:'#2a1a10',top:'#3f7fe0',bottom:'#2b2f38'});scene.remove(driver);van.add(driver);
+{const h=driver.userData.head;mesh(new THREE.SphereGeometry(.44,28,14,0,Math.PI*2,0,Math.PI*.36),mat(0x2b4a8f,.6),0,.04,0,h);box(.4,.04,.22,mat(0x2b4a8f,.6),0,.28,.4,h,.02);box(.26,.05,.05,mat(0x1a120c),0,-.11,.41,h,.02)}
+/* lugares na van: Allana vai na frente, perto do tio */
+const SEATS=[[-1.8,.15],[-1.15,-.3],[-.5,.15],[.15,-.3],[.8,.15]];
+let V={step:'',leg:0};
+const vanTargets=()=>HOUSES.filter(h=>h.owner!==undefined);
+function vanStepTo(step){V.step=step;V.t=0;$('brake').style.display=step==='drive'?'block':'none';if(step!=='drive')$('brake').classList.remove('hint')}
+function boardVan(){
+  [...girls.map(g=>g.c),allana].forEach((c,i)=>{van.add(c);c.visible=true;c.scale.setScalar(.82);c.position.set(SEATS[i][0],.92,SEATS[i][1]);c.rotation.set(0,.35,0);c.userData.body.position.set(0,0,0);c.userData.body.rotation.set(0,0,0)});
+  driver.position.set(1.85,.78,0);driver.rotation.set(0,1.1,0);driver.scale.setScalar(.92);
+}
+function startVan(){
+  if(phase===4)leaveYard();
+  flushVoice();stopEar();phase=5;state='van';closePanel();$('panel').classList.remove('low');$('talk').style.display='none';
+  yard.visible=sch.visible=cls.visible=false;road.visible=true;
+  monsterOn=false;monster.visible=false;marker.visible=ring.visible=false;fairy.visible=false;portal.visible=false;cast=null;swing=-1;slash.visible=false;cheer=0;target=null;shake=0;q=0;
+  if(sword)sword.visible=false;if(angry){angry.parent.remove(angry);angry=null}if(cloud){scene.remove(cloud);cloud=null}
+  const u=allana.userData;u.clothes.map=fabric('#ffffff').map;u.clothes.color.set('#ffffff');u.pants.color.set('#2456c9');if(u.pack)u.pack.visible=true;
+  girls.forEach(g=>setMonster(g,false));
+  $('sword').style.display=$('throw').style.display=$('calm').style.display='none';
+  boardVan();van.position.set(X3,0,0);mom.visible=false;
+  V={step:'',leg:0,missed:0};vanStepTo('wait');hud();cam.position.set(X3,cam.aspect<1?8:5.6,cam.aspect<1?12.1:7.8);
+  sayId('van_oi');announce();
+}
+function announce(){
+  const h=vanTargets()[V.leg];$('nexthouse').style.display='flex';$('nexthouse').querySelector('i').style.background='#'+PAINT[h.color].toString(16).padStart(6,'0');
+  sayId('van_'+h.color);vanStepTo('wait');
+}
+const honk=()=>{beep(392,.18,'square');beep(392,.3,'square',.22)};
+$('brake').onclick=()=>{
+  if(V.step!=='drive')return;
+  const goal=vanTargets()[V.leg],x=van.position.x,near=HOUSES.find(h=>Math.abs(h.x-x)<=ZONE);
+  if(near===goal){V.goal=goal;V.missed=0;vanStepTo('brake');flushVoice();sayId('van_isso');tada();burst(new THREE.Vector3(goal.x,3.9,-3.6),45,CONFETTI,4,3)}
+  else{beep(180,.2,'square');if(near)sayId('van_outra')}
+};
+function walk(c,x,z,dt){return moveTo(c,x,z,2.6,dt)}
+function getOff(){
+  const h=V.goal,c=h.owner===4?allana:girls[h.owner].c;V.who=c;
+  road.add(c);c.scale.setScalar(.95);c.position.set(van.position.x+3,0,-.4);vanStepTo('walk');honk();
+  if(h.owner===4){mom.visible=true;mom.position.set(h.x+.85,0,-2.7);mom.rotation.set(0,-.4,0);sayId('van_adeus')}else sayId('van_tchau');
+}
+function vanEnd(){
+  vanStepTo('end');$('nexthouse').style.display='none';
+  panel(`<h1>🏡 Chegamos, ${me().replace(/[<>&]/g,'')}!</h1><p class="moral">Você ajudou todo mundo a chegar em casa.</p><p class="stars">⭐⭐⭐⭐⭐</p><button class="go" id="again">Passear de novo</button><button class="chip" id="home">Voltar ao menu</button>`);
+  $('again').onclick=startVan;$('home').onclick=()=>location.reload();
+}
+function vanStep(dt){
+  V.t+=dt;const st=V.step,x=van.position.x,goal=vanTargets()[V.leg];let v=0;
+  if(st==='wait'){if(!talking()&&V.t>.4){vanStepTo('drive');honk()}}
+  else if(st==='drive'){
+    v=VSPEED;$('brake').classList.toggle('hint',V.missed>0&&Math.abs(goal.x-x)<=ZONE);
+    if(x>goal.x+ZONE+.3){V.missed++;V.goal=goal;vanStepTo('back');sayId('van_passou')}
+  }else if(st==='back'){
+    v=-3.2;if(x<=goal.x-4.5)announce();
+  }else if(st==='brake'){
+    const d=V.goal.x-3.2-x;v=Math.max(-2,Math.min(VSPEED,d*3));if(Math.abs(d)<.06){v=0;getOff()}
+  }
+  van.position.x+=v*dt;wheels.forEach(w=>w.rotation.z-=v*dt/.42);
+  van.position.y=v?Math.abs(Math.sin(clock*11))*.025:0;
+  if(v&&Math.random()<dt*9)burst(new THREE.Vector3(x-2.5,.4,.3),1,[0xdddddd],.6,.5);
+  animate(driver,0,dt);
+  girls.forEach(g=>{if(g.c!==V.who)animate(g.c,0,dt)});if(allana!==V.who)animate(allana,0,dt);
+  if(st==='walk'){
+    const h=V.goal,c=V.who,home=h.owner===4;
+    if(walk(c,home?h.x-.1:h.x,home?-2.55:-3,dt)){c.rotation.y=lerpA(c.rotation.y,0,1);vanStepTo('bye');if(home){face(c,mom);face(mom,c);sayId('van_mae')}}
+  }else if(st==='bye'){
+    const c=V.who,home=V.goal.owner===4;animate(c,0,dt);
+    const w=c.userData.arms[1];w.rotation.z=2.4+Math.sin(clock*10)*.35;
+    if(home){const a=mom.userData.arms;a.forEach((m,i)=>{m.rotation.x=-1.2;m.rotation.z=(i?1:-1)*.35});if(Math.random()<dt*6)burst(new THREE.Vector3((c.position.x+mom.position.x)/2,1.8,-2.5),1,[0xff7aa8,0xffc2ec],.5,1)}
+    if(!talking()&&V.t>1.4){
+      if(home){V.who=null;sayId('van_fim');vanEnd();V.who=c}
+      else{c.visible=false;V.who=null;V.leg++;announce()}
+    }
+  }else if(st==='end'&&V.who){animate(V.who,0,dt);const a=V.who.userData.arms;a.forEach((m,i)=>m.rotation.z=(i?1:-1)*2.3);V.who.userData.body.position.y=Math.abs(Math.sin(clock*7))*.2}
+}
+
 let last=performance.now();
 R.setAnimationLoop(t=>{const dt=Math.min(.05,(t-last)/1000);last=t;step(dt);R.render(scene,cam)});
-window.__t={girls:()=>girls.map(g=>({x:g.c.position.x,z:g.c.position.z,friend:g.friend})),get pos(){return{x:allana.position.x,z:allana.position.z,tx:teacher.position.x,tz:teacher.position.z,stun:Y.stun}},get yard(){return{hit:!!Y.hit,step:Y.step,hits:Y.hits,monsters:girls.filter(g=>g.monster).length}},get cls(){return{grump:grump.visible?+grump.scale.x.toFixed(2):0,party:!!C.party,state,open:C.open,i:C.i,stars:C.stars,useButtons}},get school(){return{state,lives,x:allana.position.x,z:allana.position.z}},get busy(){return !!cast||shots.length>0},attack,near:()=>{monster.position.set(allana.position.x+1.4,0,allana.position.z+.3)},step,render:()=>R.render(scene,cam),stop:()=>R.setAnimationLoop(null),get s(){return{state,q,bag,hits,monsterOn,x:allana.position.x,z:allana.position.z}},go:(x,z)=>target=new THREE.Vector3(x,0,z),throwToy,give:n=>{bag=n;hud()}};
+window.__t={get van(){const g=vanTargets()[V.leg];return{step:V.step,leg:V.leg,missed:V.missed,dx:g?+(g.x-van.position.x).toFixed(2):0}},girls:()=>girls.map(g=>({x:g.c.position.x,z:g.c.position.z,friend:g.friend})),get pos(){return{x:allana.position.x,z:allana.position.z,tx:teacher.position.x,tz:teacher.position.z,stun:Y.stun}},get yard(){return{hit:!!Y.hit,step:Y.step,hits:Y.hits,monsters:girls.filter(g=>g.monster).length}},get cls(){return{grump:grump.visible?+grump.scale.x.toFixed(2):0,party:!!C.party,state,open:C.open,i:C.i,stars:C.stars,useButtons}},get school(){return{state,lives,x:allana.position.x,z:allana.position.z}},get busy(){return !!cast||shots.length>0},attack,near:()=>{monster.position.set(allana.position.x+1.4,0,allana.position.z+.3)},step,render:()=>R.render(scene,cam),stop:()=>R.setAnimationLoop(null),get s(){return{state,q,bag,hits,monsterOn,x:allana.position.x,z:allana.position.z}},go:(x,z)=>target=new THREE.Vector3(x,0,z),throwToy,give:n=>{bag=n;hud()}};
 </script></body></html>

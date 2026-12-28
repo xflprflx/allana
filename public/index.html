@@ -46,6 +46,13 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 #brake small{display:block;font-size:19px}#brake:active{transform:translateY(5px);box-shadow:0 2px 0 #a61f38}#brake.hint{animation:pulse 1s infinite}
 #nexthouse{display:none;position:fixed;left:8px;top:calc(8px + env(safe-area-inset-top));align-items:center;gap:8px;background:#fff;border-radius:30px;padding:6px 14px 6px 8px;font-size:26px}#nexthouse i{display:block;width:34px;height:34px;border-radius:50%;border:3px solid #3b2a63}
 @media(orientation:landscape) and (max-height:500px){#brake{left:auto;right:20px;margin:0;width:112px;height:112px}}
+#dash{display:none;position:fixed;left:50%;margin-left:-68px;bottom:calc(18px + env(safe-area-inset-bottom));width:136px;height:136px;border-radius:50%;background:#35c7b5;font-size:68px;box-shadow:0 7px 0 #1f8c7f;border:6px solid #fff;touch-action:manipulation}
+#dash:active{transform:translateY(5px);box-shadow:0 2px 0 #1f8c7f}#dash.turbo{background:#ffd93d;animation:pulse .5s infinite}#dash:disabled{opacity:.5}
+#meter{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(176px + env(safe-area-inset-bottom));width:150px;height:16px;border-radius:10px;background:#fff;border:3px solid #fff;overflow:hidden}#meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#35c7b5,#ffd93d,#ff5fa2)}
+#track{display:none;position:fixed;left:14px;right:80px;top:calc(12px + env(safe-area-inset-top));height:36px;border-radius:20px;background:#fffd}#track span{position:absolute;font-size:24px;line-height:36px;margin-left:-14px}#track b{position:absolute;right:6px;font-size:24px;line-height:36px}
+body.racing #talk{top:calc(56px + env(safe-area-inset-top))!important}
+#count{display:none;position:fixed;left:0;right:0;top:36%;text-align:center;font-size:110px;font-weight:bold;color:#fff;text-shadow:0 5px 0 #3b2a63,0 0 20px #3b2a63;pointer-events:none}
+@media(orientation:landscape) and (max-height:500px){#dash{left:auto;right:20px;margin:0;width:116px;height:116px;font-size:56px}#meter{left:auto;right:6px;transform:none;bottom:150px}#count{top:24%}}
 body.chase #hp{bottom:auto;top:calc(8px + env(safe-area-inset-top));font-size:20px}
 .wait{opacity:.45}#panel .hint{font-weight:bold;text-shadow:0 1px 4px #000a;font-size:18px}
 #senhabox{display:none}#senha{font:inherit;padding:7px 10px;border:2px solid #ddd3f5;border-radius:10px;width:170px;user-select:text;-webkit-user-select:text}
@@ -62,7 +69,7 @@ body.chase #hp{bottom:auto;top:calc(8px + env(safe-area-inset-top));font-size:20
 .big:disabled{background:#8be08f}
 </style></head><body>
 <div id="menu"><h1>✨ O Dia da Allana</h1>
-<div class="row"><b>Fase</b><button class="chip on" data-phase="1">🏠 1. Acordar</button><button class="chip" data-phase="2">🏫 2. Escolinha</button><button class="chip" data-phase="3">🙏 3. Boas maneiras</button><button class="chip" data-phase="4">🛝 4. Recreio</button><button class="chip" data-phase="5">🚐 5. Volta de van</button></div>
+<div class="row"><b>Fase</b><button class="chip on" data-phase="1">🏠 1. Acordar</button><button class="chip" data-phase="2">🏫 2. Escolinha</button><button class="chip" data-phase="3">🙏 3. Boas maneiras</button><button class="chip" data-phase="4">🛝 4. Recreio</button><button class="chip" data-phase="5">🚐 5. Volta de van</button><button class="chip" data-phase="6">👟 6. Corrida</button></div>
 <p id="micnote">A fase 3 usa o microfone. Para entender a fala, o navegador pode enviá-la ao Google ou à Apple. Dá para jogar só com os botões.</p>
 <div class="row"><b>Nome</b><input id="name" maxlength="14"></div>
 <div class="row"><b>Pele</b><span class="row" id="skin" style="margin:0"></span></div>
@@ -77,7 +84,7 @@ body.chase #hp{bottom:auto;top:calc(8px + env(safe-area-inset-top));font-size:20
 <div id="voices"><div class="vhead"><h2>🎙️ Vozes</h2><button class="chip on" id="closev">✔ Pronto</button></div>
 <p>Toque em Gravar e fale, ou envie um áudio pronto. Onde não houver áudio, o jogo usa a voz do aparelho.</p><p id="vwhere"></p><div id="senhabox">🔒 Senha para gravar <input type="password" id="senha" autocomplete="current-password"></div><p id="vmsg"></p><div id="vlist"></div></div>
 <div id="ui"><div id="top"><div class="pill" id="tasks"></div><button class="pill" id="mute" aria-label="Som">🔊</button></div>
-<div id="talk"></div><div id="hp"></div><div id="nexthouse">🏠<i></i></div><button id="brake" aria-label="Parar a van">✋<small>PARAR</small></button><div id="acts"><button class="act" id="act-teacher">👩‍🏫<small>Chamar a professora</small></button><button class="act" id="act-love">💖<small>Poder do amor</small></button><button class="act" id="act-fight">😠<small>Entrar na confusão</small></button></div><button id="calm" aria-label="Respirar fundo">🫧</button><button id="sword" aria-label="Espada">🗡️</button><button id="throw" aria-label="Jogar brinquedo">🧸<span id="bag">0</span></button></div>
+<div id="talk"></div><div id="hp"></div><div id="track"><b>🏁</b><span id="me">👧</span><span id="pup">🐶</span></div><div id="meter"><i></i></div><button id="dash" aria-label="Correr">👟</button><div id="count"></div><div id="nexthouse">🏠<i></i></div><button id="brake" aria-label="Parar a van">✋<small>PARAR</small></button><div id="acts"><button class="act" id="act-teacher">👩‍🏫<small>Chamar a professora</small></button><button class="act" id="act-love">💖<small>Poder do amor</small></button><button class="act" id="act-fight">😠<small>Entrar na confusão</small></button></div><button id="calm" aria-label="Respirar fundo">🫧</button><button id="sword" aria-label="Espada">🗡️</button><button id="throw" aria-label="Jogar brinquedo">🧸<span id="bag">0</span></button></div>
 <div id="panel"></div>
 <script>/**
  * @license
@@ -448,7 +455,17 @@ const LINES=[
  ['van_tchau','Coleguinha','Obrigada, tio! Tchau, {nome}! Até amanhã!'],
  ['van_adeus','Allana','Obrigada, tio! Tchau!'],
  ['van_mae','Mamãe','Oi, filha! Que saudade! Como foi o seu dia?'],
- ['van_fim','Narração','Parabéns, {nome}! Todo mundo chegou em casa. Que dia incrível!']];
+ ['van_fim','Narração','Parabéns, {nome}! Todo mundo chegou em casa. Que dia incrível!'],
+ ['run_presente','Mamãe','{nome}, tenho um presente para você! Toque na caixa!'],
+ ['run_tenis','Allana','Uau! Um tênis que pisca! Obrigada, mamãe!'],
+ ['run_turbo','Narração','Com o tênis novo você corre muito! Toque bem rápido no botão do tênis!'],
+ ['run_toi','Narração','Vamos apostar corrida com o Tói!'],
+ ['run_maria','Narração','Agora é a vez da Maria!'],
+ ['run_pisca','Narração','Turbo!'],
+ ['run_ganhou','Narração','Você ganhou! Que corrida!'],
+ ['run_quase','Narração','Quase! Dessa vez o cachorrinho chegou primeiro. Vamos de novo?'],
+ ['run_parabens','Allana','Parabéns! Você corre muito!'],
+ ['run_fim','Narração','Que dia divertido, {nome}! Você, o Tói e a Maria são grandes amigos.']];
 let AC,muted=false;
 function beep(f,d=.15,type='sine',when=0){if(!AC||muted)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(cur?.05:.14,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}
 const tada=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.25,'triangle',i*.12));
@@ -604,6 +621,7 @@ const QUESTS=[
 let phase=1,startPhase=1,swing=-1,swingHit=false,cheer=0,shake=0,sword,hasSword=false,state='menu',q=0,hits=0,target=null,sleepy=0,invul=0,clock=0,monsterOn=false;
 const me=()=>cfg.name.trim()||'Allana';
 function hud(){
+  if(phase===6){$('tasks').style.visibility='hidden';$('hp').textContent='';return}
   if(phase===5){$('tasks').style.visibility='hidden';$('hp').textContent='';return}
   if(phase===4){$('tasks').style.visibility='hidden';$('hp').textContent=state==='yard'&&Y.step==='chase'?'💖'.repeat(Y.hits):'';return}
   if(phase===3){$('tasks').style.visibility='hidden';$('hp').textContent=state==='class'?'⭐'.repeat(C.stars):'';return}
@@ -712,7 +730,7 @@ function swordStep(dt){
 }
 function play(){
   audioOn();flushVoice();
-  $('menu').style.display='none';$('ui').style.display='block';mom.visible=true;if(startPhase===5){startVan();return}if(startPhase===4){startYard();return}if(startPhase===3){startClass();return}if(startPhase===2){giveSword();startSchool();return}state='wake';
+  $('menu').style.display='none';$('ui').style.display='block';mom.visible=true;if(startPhase===6){startRun();return}if(startPhase===5){startVan();return}if(startPhase===4){startYard();return}if(startPhase===3){startClass();return}if(startPhase===2){giveSword();startSchool();return}state='wake';
   allana.position.set(-2.6,.95,-1.6);allana.rotation.set(-Math.PI/2,0,0);mom.position.set(-.7,0,-1.8);mom.rotation.y=-1.3;
   say(`Bom dia, ${me()}! Acorda, filha, hoje tem escolinha!`);
   panel(`<button class="go wake">⏰ Acordar</button>`);$('panel').classList.add('low');hud();
@@ -778,6 +796,7 @@ function step(dt){
   if(phase===3)classStep(dt);
   if(phase===4)yardStep(dt);
   if(phase===5)vanStep(dt);
+  if(phase===6)runStep(dt);
   if(state==='play'){
     move(dt);swordStep(dt);sleepy-=dt;invul-=dt;
     if(monsterOn){
@@ -802,9 +821,12 @@ function step(dt){
   if(phase===4&&state!=='menu'){cx=X2;cz=tall?.1:0;h=tall?5:3.8;back=tall?8.7:6.4;ly=tall?.2:.5;
     if(['chase','teacher','sorry'].includes(Y.step)){cx=Math.max(X2-2.2,Math.min(X2+2.2,p.x));cz=Math.max(-2,Math.min(1.2,p.z))*.7+(tall?.5:.3);h=tall?8:5.2;back=tall?10:7;ly=0}}
   if(phase===5&&state!=='menu'){cx=van.position.x+(['walk','bye','end'].includes(V.step)?2:tall?.7:.6);cz=-1.4;h=tall?8:5.6;back=tall?13.5:9.2;ly=tall?.4:1}
+  if(phase===6&&state!=='menu'){
+    if(R6.step==='gift'||R6.step==='shoes'){cx=X4;cz=.2;h=tall?3.6:2.8;back=tall?7.6:5.2;ly=tall?.4:.6}
+    else{const gap=R6.dog?Math.max(-1.2,Math.min(1.2,R6.dog.g.position.x-p.x)):0;cx=p.x+gap*.5+(tall?0:1.2);cz=0;h=tall?5.2:3.6;back=tall?10.5:7.5;ly=tall?.3:.8}}
   sun.position.set(cx+6,9,cz+7);sun.target.position.set(cx,0,cz);
   if(phase===2&&state==='sangry'&&!cloud&&sc<2.2){cx=p.x;cz=p.z;h=2.4;back=tall?4.6:3.6;ly=1.35}
-  cam.position.x+=(cx-cam.position.x)*k;cam.position.y+=(h-cam.position.y)*k;cam.position.z+=(cz+back-cam.position.z)*k;
+  cam.position.x+=(cx-cam.position.x)*(phase===6&&R6.step==='race'?1:k);cam.position.y+=(h-cam.position.y)*k;cam.position.z+=(cz+back-cam.position.z)*k;
   cam.lookAt(cam.position.x,ly,cam.position.z-back);
   if(shake>0){shake-=dt;cam.position.x+=(Math.random()-.5)*shake*.35;cam.position.y+=(Math.random()-.5)*shake*.35}
 }
@@ -1395,8 +1417,8 @@ function getOff(){
 }
 function vanEnd(){
   vanStepTo('end');$('nexthouse').style.display='none';
-  panel(`<h1>🏡 Chegamos, ${me().replace(/[<>&]/g,'')}!</h1><p class="moral">Você ajudou todo mundo a chegar em casa.</p><p class="stars">⭐⭐⭐⭐⭐</p><button class="go" id="again">Passear de novo</button><button class="chip" id="home">Voltar ao menu</button>`);
-  $('again').onclick=startVan;$('home').onclick=()=>location.reload();
+  panel(`<h1>🏡 Chegamos, ${me().replace(/[<>&]/g,'')}!</h1><p class="moral">Você ajudou todo mundo a chegar em casa.</p><p class="stars">⭐⭐⭐⭐⭐</p><button class="go" id="torun">Abrir o presente 🎁</button><button class="chip" id="again">Passear de novo</button><button class="chip" id="home">Voltar ao menu</button>`);
+  $('again').onclick=startVan;$('torun').onclick=startRun;$('home').onclick=()=>location.reload();
 }
 function vanStep(dt){
   V.t+=dt;const st=V.step,x=van.position.x,goal=vanTargets()[V.leg];let v=0;
@@ -1428,7 +1450,155 @@ function vanStep(dt){
   }else if(st==='end'&&V.who){animate(V.who,0,dt);const a=V.who.userData.arms;a.forEach((m,i)=>m.rotation.z=(i?1:-1)*2.3);V.who.userData.body.position.y=Math.abs(Math.sin(clock*7))*.2}
 }
 
+/* ================= FASE 6: a corrida com o Tói e a Maria ================= */
+const X4=500,FINISH=30;
+const park=group(0,0);park.visible=false;
+(function buildPark(){
+  const g=park,mid=X4+FINISH/2;
+  mesh(new THREE.PlaneGeometry(FINISH+60,50),0x6fb556,mid,-.06,-6,g).rotation.x=-Math.PI/2;
+  box(FINISH+16,.05,2.8,mat(0xd9a066,1),mid,-.02,-.1,g,.02);box(FINISH+16,.02,.07,white,mid,.02,-.1,g,.01);
+  for(let x=X4-10;x<X4+FINISH+12;x+=.9){box(.16,.75,.08,white,x,.37,-2.9,g,.03)}box(FINISH+22,.09,.06,white,mid,.55,-2.94,g,.02);
+  const cols=[0xf28b82,0xfbd05b,0x8fd18b,0x7ec8f0,0xc7a3ee];
+  for(let i=0;i<9;i++){const x=X4-4+i*4.6;cyl(.18,.24,1.4,darkWood,x,.7,-4.6,g);ball(.85,mat(0x4f9e47,.95),x,1.9,-4.6,g);for(let k=0;k<5;k++)egg(.11,1,1,.6,mat(cols[(i+k)%5],.7),x+2+k*.25,.14+(k%2)*.1,-3.5,g);cyl(.02,.02,.2,0x3f8f46,x+2,.06,-3.5,g)}
+  box(3,2.4,1.4,mat(PAINT.roxa,.85),X4-3.4,1.2,-4.2,g,.1);const roof=mesh(new THREE.ConeGeometry(2.4,1.3,4),mat(0x6a3fc0,.6),X4-3.4,3.05,-4.2,g);roof.rotation.y=Math.PI/4;roof.scale.z=.7;box(.75,1.3,.08,wood('#8a5a36',3),X4-3.4,.65,-3.47,g);
+  /* linha de chegada */
+  for(let i=0;i<10;i++)for(let j=0;j<2;j++)box(.28,.02,.28,mat((i+j)%2?0x222222:0xffffff,.7),X4+FINISH+j*.28,.03,-1.36+i*.28,g,.005);
+  for(const z of[-1.6,1.4])cyl(.07,.07,2.6,mat(0xe8332e,.5),X4+FINISH,1.3,z,g);
+  const banner=mesh(new THREE.PlaneGeometry(3,.55),textured(tex(512,(c,s)=>{c.fillStyle='#e8332e';c.fillRect(0,0,s,s);c.fillStyle='#fff';c.save();c.scale(1,5.45);c.font='bold 66px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('CHEGADA',256,47);c.restore()})),X4+FINISH,2.55,-.1,g);banner.rotation.y=-Math.PI/2*.72;banner.material.side=THREE.DoubleSide;
+})();
+const gift=group(X4+.55,.5,park);
+box(.55,.42,.55,mat(0xff5fa2,.5),0,.21,0,gift);const lid=box(.62,.13,.62,mat(0xff8cc0,.5),0,.47,0,gift);box(.1,.56,.58,gold,0,.27,0,gift,.02);for(const s of[-1,1])mesh(new THREE.TorusGeometry(.09,.035,8,18),gold,s*.09,.6,0,gift);
+
+function makeDog(fur,earColor,collar,size){
+  const g=new THREE.Group(),f=own(fur,.85),e=own(earColor,.85),dk=mat(0x16120f,.3),body=group(0,0,g);
+  egg(.3,1.45,.92,.95,f,0,.46,0,body);
+  const head=group(0,0,body);head.position.set(.42,.72,0);
+  ball(.23,f,0,0,0,head);egg(.13,1.35,.85,.95,f,.19,-.06,0,head);ball(.05,dk,.36,-.03,0,head);
+  for(const s of[-1,1]){const ear=egg(.11,.7,1.45,.45,e,-.05,.07,s*.2,head);ear.rotation.x=-s*.45;ball(.05,white,.17,.07,s*.11,head);ball(.03,dk,.212,.07,s*.112,head)}
+  egg(.05,1,.3,1.1,mat(0xff6f8e,.6),.27,-.16,0,head);
+  mesh(new THREE.TorusGeometry(.16,.035,10,24),mat(collar,.4),.32,.6,0,body).rotation.set(0,Math.PI/2,.0);
+  const tail=group(0,0,body);tail.position.set(-.42,.55,0);const t=cap(.05,.28,f,-.08,.14,0,tail);t.rotation.z=.7;
+  const legs=[[.24,.16],[.24,-.16],[-.26,.16],[-.26,-.16]].map(([x,z])=>{const l=group(0,0,g);l.position.set(x,.36,z);cap(.065,.22,f,0,-.16,0,l);egg(.08,1.3,.6,1,e,.03,-.31,0,l);return l});
+  g.scale.setScalar(size);park.add(g);return{g,legs,tail,body,walk:0}
+}
+const toi=makeDog(0x232027,0x17151a,0xe8332e,1.05),maria=makeDog(0xf7f4ee,0xe9dfd0,0xff5fa2,1.2);
+for(const s of[-1,1])egg(.06,1,.8,.5,mat(0xff5fa2,.4),.36,.98,s*.07,maria.body);
+function dogStep(d,v,dt,happy){
+  d.walk+=dt*v*4.5;const a=v>.05?1:0;
+  d.legs.forEach((l,i)=>l.rotation.z=Math.sin(d.walk+(i<2?0:Math.PI)+(i%2)*.5)*.85*a);
+  d.body.position.y=a?Math.abs(Math.sin(d.walk))*.09:happy?Math.abs(Math.sin(clock*8))*.14:0;
+  d.tail.rotation.x=Math.sin(clock*(a||happy?18:7))*.55;
+}
+const bark=hi=>{beep(hi?620:420,.09,'square');beep(hi?520:340,.12,'square',.14)};
+
+/* luzinhas do tênis, presas nos pés */
+let leds=[];
+function addShoes(){
+  leds.forEach(l=>l.parent&&l.parent.remove(l));leds=[];
+  allana.userData.knees.forEach(k=>{for(const [x,z] of[[.12,.02],[.12,.16],[-.12,.02],[-.12,.16],[0,.24]]){const l=ball(.038,glow(0xff5fa2),x,-.3,z,k,10);l.castShadow=false;leds.push(l)}});
+}
+const LED=[0xff3d7f,0xffd93d,0x35e0ff,0x7cff5a];
+let R6={step:'',race:0};
+const RACES=[{dog:toi,id:'run_toi',speed:1.75},{dog:maria,id:'run_maria',speed:2.15}];
+function runStepTo(step){
+  R6.step=step;R6.t=0;const racing=step==='count'||step==='race';
+  $('dash').style.display=$('meter').style.display=$('track').style.display=racing?'block':'none';
+  $('dash').disabled=step!=='race';document.body.classList.toggle('racing',racing);if(step!=='race')$('dash').classList.remove('turbo');
+  if(step!=='count')$('count').style.display='none';
+}
+function startRun(){
+  flushVoice();stopEar();phase=6;state='run';closePanel();$('panel').classList.remove('low');$('talk').style.display='none';
+  road.visible=yard.visible=sch.visible=cls.visible=false;park.visible=true;
+  $('nexthouse').style.display=$('brake').style.display='none';
+  monsterOn=false;monster.visible=false;marker.visible=ring.visible=false;fairy.visible=false;portal.visible=false;cast=null;swing=-1;slash.visible=false;cheer=0;target=null;shake=0;q=0;
+  if(sword)sword.visible=false;if(angry){angry.parent.remove(angry);angry=null}if(cloud){scene.remove(cloud);cloud=null}
+  $('sword').style.display=$('throw').style.display=$('calm').style.display='none';
+  const u=allana.userData;if(u.pack)u.pack.visible=false;u.body.position.set(0,0,0);u.body.rotation.set(0,0,0);
+  scene.add(allana);allana.visible=true;allana.scale.setScalar(1);allana.position.set(X4-.35,0,.6);allana.rotation.set(0,.25,0);
+  leds.forEach(l=>l.parent&&l.parent.remove(l));leds=[];
+  mom.visible=true;mom.position.set(X4-1.3,0,-.5);mom.rotation.set(0,.7,0);
+  gift.visible=true;lid.position.set(0,.47,0);lid.rotation.set(0,0,0);
+  toi.g.visible=maria.g.visible=false;
+  R6={step:'',race:0};runStepTo('gift');hud();cam.position.set(X4,cam.aspect<1?3.6:2.8,cam.aspect<1?7.8:5.4);
+  sayId('run_presente');
+  panel('<button class="go" id="open">🎁 Abrir</button>');$('panel').classList.add('low');$('open').onclick=openGift;
+}
+function openGift(){
+  if(R6.step!=='gift')return;closePanel();$('panel').classList.remove('low');flushVoice();runStepTo('shoes');addShoes();tada();
+  burst(new THREE.Vector3(X4+.55,.9,.5),60,CONFETTI,4,3.5);sayId('run_tenis');sayId('run_turbo');
+}
+function ready(i){
+  const r=RACES[i];R6.race=i;R6.dog=r.dog;R6.v=0;R6.taps=0;R6.turbo=0;R6.dv=0;closePanel();flushVoice();
+  gift.visible=false;mom.position.set(X4-1.5,0,-1.9);mom.rotation.set(0,.9,0);
+  allana.position.set(X4,0,.65);allana.rotation.set(0,Math.PI/2,0);
+  toi.g.visible=maria.g.visible=false;r.dog.g.visible=true;r.dog.g.position.set(X4,0,-.75);r.dog.g.rotation.set(0,0,0);
+  if(i===1){toi.g.visible=true;toi.g.position.set(X4-1.6,0,-2.1);toi.g.rotation.y=-.3}
+  $('pup').textContent=i?'🐩':'🐶';$('meter').firstElementChild.style.width='0';
+  runStepTo('ready');sayId(r.id);bark(i===0);
+}
+$('dash').addEventListener('pointerdown',e=>{e.preventDefault();dash()});
+addEventListener('keydown',e=>{if(e.code==='Space'&&state==='run'&&!e.repeat)dash()});
+function dash(){
+  if(R6.step!=='race')return;
+  R6.v=Math.min(4.6,R6.v+.85);beep(500+(R6.taps%5)*70,.06,'triangle');
+  if(R6.turbo<=0&&++R6.taps>=9){R6.taps=0;R6.turbo=2.2;say(line('run_pisca'),true);tada();shake=.25}
+}
+function finish(won){
+  R6.won=won;runStepTo('result');flushVoice();
+  if(won){sayId('run_ganhou');sayId('run_parabens');tada()}else{sayId('run_quase');beep(330,.2,'triangle');beep(262,.3,'triangle',.2)}
+  bark(R6.race===0);
+}
+function result(){
+  if(!R6.won){R6.step='retry';panel(`<h1>💪 Quase!</h1><p class="moral">Perder faz parte da brincadeira.<br><b>Vamos tentar de novo!</b></p><button class="go" id="again">Correr de novo</button>`);$('again').onclick=()=>ready(R6.race);return}
+  if(R6.race===0){ready(1);return}
+  R6.step='end';sayId('run_fim');
+  toi.g.position.set(allana.position.x-1,0,.2);toi.g.rotation.y=-.5;maria.g.position.set(allana.position.x+1.1,0,0);maria.g.rotation.y=Math.PI+.5;toi.g.visible=maria.g.visible=true;allana.rotation.y=0;
+  panel(`<h1>🏆 Parabéns, ${me().replace(/[<>&]/g,'')}!</h1><p>Você correu com o Tói e com a Maria!</p><p class="stars">👟🐶🐩</p><button class="go" id="again">Correr de novo</button><button class="chip" id="home">Voltar ao menu</button>`);
+  $('again').onclick=()=>ready(0);$('home').onclick=()=>location.reload();
+}
+function runStep(dt){
+  R6.t+=dt;const st=R6.step,p=allana.position,d=R6.dog;
+  /* luzes piscando */
+  leds.forEach((l,i)=>{const fast=R6.turbo>0?18:6,k=Math.floor(clock*fast+i)%LED.length;l.material.color.setHex(LED[k]);l.scale.setScalar(R6.turbo>0?1.45:(Math.floor(clock*fast+i)%2?1:.7))});
+  if(st==='gift'){animate(allana,0,dt);gift.position.y=Math.abs(Math.sin(clock*5))*.08;return}
+  gift.position.y=0;
+  if(st==='shoes'){
+    lid.position.y+=((1.3)-lid.position.y)*Math.min(1,dt*3);lid.position.x+=(.6-lid.position.x)*Math.min(1,dt*3);lid.rotation.z=-.7;
+    animate(allana,0,dt);const j=Math.abs(Math.sin(clock*7));allana.userData.body.position.y=j*.2;allana.userData.arms.forEach((a,i)=>a.rotation.z=(i?1:-1)*(2+j*.4));
+    if(Math.random()<dt*10)burst(new THREE.Vector3(p.x,.15,p.z+.2),1,LED,1,1);
+    if(!talking()&&R6.t>1.5)ready(0);return
+  }
+  if(st==='ready'){animate(allana,0,dt);dogStep(d,0,dt,true);if(!talking()&&R6.t>.6){runStepTo('count');R6.n=4}return}
+  if(st==='count'){
+    animate(allana,0,dt);dogStep(d,0,dt,false);const n=3-Math.floor(R6.t/.9);
+    if(n!==R6.n){R6.n=n;$('count').style.display='block';$('count').textContent=n>0?n:'JÁ!';beep(n>0?440:880,n>0?.2:.5,'square')}
+    if(R6.t>2.9){runStepTo('race');$('count').style.display='block';$('count').textContent='JÁ!'}
+  }else if(st==='race'){
+    if(R6.t>.6)$('count').style.display='none';
+    R6.turbo-=dt;R6.v*=Math.exp(-dt*.75);
+    const turbo=R6.turbo>0,v=R6.v+(turbo?1.8:0),dogx=d.g.position.x,gap=dogx-p.x,cfg_=RACES[R6.race];
+    /* o cachorro espera um pouco se ela ficar muito para trás, mas não desiste */
+    const want=cfg_.speed*(1+Math.sin(clock*1.9)*.18)*(gap>3?.7:gap<-2?1.2:1);
+    R6.dv+=(want-R6.dv)*Math.min(1,dt*1.6);
+    p.x+=v*dt;d.g.position.x+=R6.dv*dt;
+    animate(allana,v>.25?v*1.15:0,dt);dogStep(d,R6.dv,dt,false);
+    if(turbo){allana.userData.body.rotation.x=.28;if(Math.random()<dt*40)burst(new THREE.Vector3(p.x-.3,.15,p.z),1,LED,.8,.8)}else if(v>1&&Math.random()<dt*8)burst(new THREE.Vector3(p.x-.3,.08,p.z),1,[0xe8d2a8],.6,.5);
+    $('dash').classList.toggle('turbo',turbo);$('meter').firstElementChild.style.width=(turbo?100*R6.turbo/2.2:100*R6.taps/9)+'%';
+    if(Math.random()<dt*.6)bark(R6.race===0);
+    if(p.x>=X4+FINISH)finish(true);else if(d.g.position.x>=X4+FINISH)finish(false);
+  }else if(st==='result'){
+    /* quem chegou dá uma corridinha e para */
+    const slow=Math.max(0,1.8-R6.t*1.4);p.x+=slow*dt;d.g.position.x+=slow*dt;animate(allana,slow>.2?slow:0,dt);dogStep(d,slow>.2?slow:0,dt,!R6.won);
+    if(R6.won&&slow<=.2){const j=Math.abs(Math.sin(clock*7));allana.userData.body.position.y=j*.25;allana.userData.arms.forEach((a,i)=>a.rotation.z=(i?1:-1)*(2.2+j*.4));if(Math.random()<dt*14)burst(new THREE.Vector3(p.x+(Math.random()-.5)*3,2.6,0),2,CONFETTI,1.5,.5)}
+    if(!talking()&&R6.t>1.8)result();return
+  }else{
+    animate(allana,0,dt);if(st==='end'){dogStep(toi,0,dt,true);dogStep(maria,0,dt,true);if(Math.random()<dt*10)burst(new THREE.Vector3(p.x+(Math.random()-.5)*3,2.6,0),2,CONFETTI,1.5,.5)}else dogStep(d,0,dt,false)
+  }
+  const at=x=>(4+86*Math.max(0,Math.min(1,(x-X4)/FINISH)))+'%';$('me').style.left=at(p.x);$('pup').style.left=at(d.g.position.x);
+  if(R6.race===1){dogStep(toi,0,dt,true)}
+}
+
 let last=performance.now();
 R.setAnimationLoop(t=>{const dt=Math.min(.05,(t-last)/1000);last=t;step(dt);R.render(scene,cam)});
-window.__t={get van(){const g=vanTargets()[V.leg];return{step:V.step,leg:V.leg,missed:V.missed,dx:g?+(g.x-van.position.x).toFixed(2):0}},girls:()=>girls.map(g=>({x:g.c.position.x,z:g.c.position.z,friend:g.friend})),get pos(){return{x:allana.position.x,z:allana.position.z,tx:teacher.position.x,tz:teacher.position.z,stun:Y.stun}},get yard(){return{hit:!!Y.hit,step:Y.step,hits:Y.hits,monsters:girls.filter(g=>g.monster).length}},get cls(){return{grump:grump.visible?+grump.scale.x.toFixed(2):0,party:!!C.party,state,open:C.open,i:C.i,stars:C.stars,useButtons}},get school(){return{state,lives,x:allana.position.x,z:allana.position.z}},get busy(){return !!cast||shots.length>0},attack,near:()=>{monster.position.set(allana.position.x+1.4,0,allana.position.z+.3)},step,render:()=>R.render(scene,cam),stop:()=>R.setAnimationLoop(null),get s(){return{state,q,bag,hits,monsterOn,x:allana.position.x,z:allana.position.z}},go:(x,z)=>target=new THREE.Vector3(x,0,z),throwToy,give:n=>{bag=n;hud()}};
+window.__t={dash,get run(){return{step:R6.step,race:R6.race,x:+(allana.position.x-X4).toFixed(1),dog:R6.dog?+(R6.dog.g.position.x-X4).toFixed(1):0,won:R6.won}},get van(){const g=vanTargets()[V.leg];return{step:V.step,leg:V.leg,missed:V.missed,dx:g?+(g.x-van.position.x).toFixed(2):0}},girls:()=>girls.map(g=>({x:g.c.position.x,z:g.c.position.z,friend:g.friend})),get pos(){return{x:allana.position.x,z:allana.position.z,tx:teacher.position.x,tz:teacher.position.z,stun:Y.stun}},get yard(){return{hit:!!Y.hit,step:Y.step,hits:Y.hits,monsters:girls.filter(g=>g.monster).length}},get cls(){return{grump:grump.visible?+grump.scale.x.toFixed(2):0,party:!!C.party,state,open:C.open,i:C.i,stars:C.stars,useButtons}},get school(){return{state,lives,x:allana.position.x,z:allana.position.z}},get busy(){return !!cast||shots.length>0},attack,near:()=>{monster.position.set(allana.position.x+1.4,0,allana.position.z+.3)},step,render:()=>R.render(scene,cam),stop:()=>R.setAnimationLoop(null),get s(){return{state,q,bag,hits,monsterOn,x:allana.position.x,z:allana.position.z}},go:(x,z)=>target=new THREE.Vector3(x,0,z),throwToy,give:n=>{bag=n;hud()}};
 </script></body></html>

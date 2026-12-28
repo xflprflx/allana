@@ -38,6 +38,9 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 #mic.on{background:#e8334f;box-shadow:0 0 0 12px #e8334f55;animation:pulse 1s infinite}@keyframes pulse{50%{box-shadow:0 0 0 24px #e8334f22}}
 .words{display:flex;gap:16px}.word{background:#fff;color:#3b2a63;border-radius:24px;width:140px;padding:12px;font-size:56px;box-shadow:0 5px 0 #0003}.word small{display:block;font-size:18px;font-weight:bold}.word:disabled{opacity:.35}
 @media(orientation:landscape) and (max-height:500px){#panel.low:has(#mic){align-items:flex-end;justify-content:center;padding:40px 20px 0}}
+.choices{display:flex;gap:10px;width:min(100%,460px);justify-content:center}.choice{flex:1;background:#fff;color:#3b2a63;border-radius:22px;padding:10px 4px;font-size:46px;box-shadow:0 5px 0 #0003}.choice small{display:block;font-size:15px;font-weight:bold;line-height:1.15}
+#love{width:128px;height:128px;border-radius:50%;background:#ff5fa2;font-size:66px;box-shadow:0 6px 0 #c93d78}#love:active{transform:translateY(4px);box-shadow:0 2px 0 #c93d78}
+@media(orientation:landscape) and (max-height:500px){#panel.low:has(#love){align-items:flex-end;justify-content:center;padding:40px 30px 0}}
 .wait{opacity:.45}#panel .hint{font-weight:bold;text-shadow:0 1px 4px #000a;font-size:18px}
 #senhabox{display:none}#senha{font:inherit;padding:7px 10px;border:2px solid #ddd3f5;border-radius:10px;width:170px;user-select:text;-webkit-user-select:text}
 #vmsg{font-weight:bold;color:#2f8a43}
@@ -53,7 +56,7 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 .big:disabled{background:#8be08f}
 </style></head><body>
 <div id="menu"><h1>✨ O Dia da Allana</h1>
-<div class="row"><b>Fase</b><button class="chip on" data-phase="1">🏠 1. Acordar</button><button class="chip" data-phase="2">🏫 2. Escolinha</button><button class="chip" data-phase="3">🙏 3. Boas maneiras</button></div>
+<div class="row"><b>Fase</b><button class="chip on" data-phase="1">🏠 1. Acordar</button><button class="chip" data-phase="2">🏫 2. Escolinha</button><button class="chip" data-phase="3">🙏 3. Boas maneiras</button><button class="chip" data-phase="4">🛝 4. Recreio</button></div>
 <p id="micnote">A fase 3 usa o microfone. Para entender a fala, o navegador pode enviá-la ao Google ou à Apple. Dá para jogar só com os botões.</p>
 <div class="row"><b>Nome</b><input id="name" maxlength="14"></div>
 <div class="row"><b>Pele</b><span class="row" id="skin" style="margin:0"></span></div>
@@ -406,7 +409,24 @@ const LINES=[
  ['sala_mon_ai1','Monstrinho','Ai, ai! Que cosquinha! Estou encolhendo!'],
  ['sala_mon_ai2','Monstrinho','Oh, não! Estou ficando pequenininho!'],
  ['sala_mon_amigo','Monstrinho','Que quentinho no coração! Por favor, posso brincar com vocês?'],
- ['sala_claro','Professora','Claro que pode! Quem é gentil faz amigos!']];
+ ['sala_claro','Professora','Claro que pode! Quem é gentil faz amigos!'],
+ ['rec_oi','Narração','Hora do recreio! {nome} quer brincar com as coleguinhas.'],
+ ['rec_posso','Allana','Oi! Posso brincar com vocês, por favor?'],
+ ['rec_nao','Coleguinha','Não! Aqui você não brinca!'],
+ ['rec_canto','Narração','{nome} ficou quietinha no seu canto.'],
+ ['rec_monstro','Narração','Oh, não! As coleguinhas viraram monstrinhas e vieram perturbar!'],
+ ['rec_provoca','Coleguinha','Lá, lá, lá! Ficou sozinha! Ficou sozinha!'],
+ ['rec_escolha','Narração','O que a {nome} faz? Chamar a professora, usar o poder do amor, ou entrar na confusão?'],
+ ['rec_amor','Narração','Poder do amor! Toque no coração para jogar carinho nas monstrinhas!'],
+ ['rec_carinho','Coleguinha','Ai, que quentinho!'],
+ ['rec_socorro','Allana','Professora, me ajuda! Elas estão me incomodando!'],
+ ['rec_prof','Professora','Meninas, parem! No recreio, todo mundo pode brincar.'],
+ ['rec_briga','Allana','Grrr! Agora vocês vão ver!'],
+ ['rec_desculpa','Coleguinha','Desculpa, {nome}! Vem brincar com a gente?'],
+ ['rec_sim','Allana','Sim! Obrigada!'],
+ ['rec_fim_amor','Narração','Que lindo! Seu carinho mudou tudo. Se alguém continuar incomodando, chame um adulto.'],
+ ['rec_fim_prof','Narração','Muito bem! Pedir ajuda a um adulto é ter coragem.'],
+ ['rec_fim_briga','Narração','Sentir raiva é normal, mas brigar não resolve. Vamos tentar outro jeito?']];
 let AC,muted=false;
 function beep(f,d=.15,type='sine',when=0){if(!AC||muted)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(cur?.05:.14,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}
 const tada=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.25,'triangle',i*.12));
@@ -562,6 +582,7 @@ const QUESTS=[
 let phase=1,startPhase=1,swing=-1,swingHit=false,cheer=0,shake=0,sword,hasSword=false,state='menu',q=0,hits=0,target=null,sleepy=0,invul=0,clock=0,monsterOn=false;
 const me=()=>cfg.name.trim()||'Allana';
 function hud(){
+  if(phase===4){$('tasks').style.visibility='hidden';$('hp').textContent=state==='yard'&&Y.step==='love'?'💖'.repeat(Y.hits):'';return}
   if(phase===3){$('tasks').style.visibility='hidden';$('hp').textContent=state==='class'?'⭐'.repeat(C.stars):'';return}
   $('tasks').style.visibility=phase===2?'hidden':'visible';if(phase===2){$('hp').textContent=state==='sintro'||state==='school'?'❤️'.repeat(Math.max(0,lives)):'';return}
   $('tasks').innerHTML=['⏰','🪥','🍎','👕'].map((e,i)=>`<span class="${state!=='wake'&&i<=q?'ok':''}">${e}</span>`).join('');
@@ -668,7 +689,7 @@ function swordStep(dt){
 }
 function play(){
   audioOn();flushVoice();
-  $('menu').style.display='none';$('ui').style.display='block';mom.visible=true;if(startPhase===3){startClass();return}if(startPhase===2){giveSword();startSchool();return}state='wake';
+  $('menu').style.display='none';$('ui').style.display='block';mom.visible=true;if(startPhase===4){startYard();return}if(startPhase===3){startClass();return}if(startPhase===2){giveSword();startSchool();return}state='wake';
   allana.position.set(-2.6,.95,-1.6);allana.rotation.set(-Math.PI/2,0,0);mom.position.set(-.7,0,-1.8);mom.rotation.y=-1.3;
   say(`Bom dia, ${me()}! Acorda, filha, hoje tem escolinha!`);
   panel(`<button class="go wake">⏰ Acordar</button>`);$('panel').classList.add('low');hud();
@@ -723,7 +744,7 @@ function step(dt){
     const k=Math.min(1,dt*2.5);fairy.position.x+=(p.x+dx/d*off+Math.sin(clock*2)*.3-fairy.position.x)*k;fairy.position.z+=(p.z+dz/d*off+Math.cos(clock*2)*.3-fairy.position.z)*k;fairy.position.y=2.05+Math.sin(clock*3.3)*.18;
     wings.forEach((w,i)=>w.rotation.y=(i?1:-1)*Math.sin(clock*28)*.8);if(Math.random()<dt*9)burst(fairy.position,1,[0xffe9a0,0xffc2ec],.3,.1)}
   portal.visible=q===3&&state!=='menu';if(portal.visible){door.visible=false;rings.forEach((t,i)=>t.rotation.x+=dt*(1.5+i)*(i%2?-1:1));veil.material.opacity=.35+Math.sin(clock*5)*.12;if(Math.random()<dt*20)burst(new THREE.Vector3(11.3,.4+Math.random()*1.6,1.3+Math.random()*1.4),1,[0x8affd8,0xb58cff],.3,.8)}
-  if(hasSword&&phase!==3&&Math.random()<dt*7){const v=new THREE.Vector3();sword.localToWorld(v.set(0,.3+Math.random()*.6,0));burst(v,1,[0x9fe8ff,0xffffff],.2,.3)}
+  if(hasSword&&phase<3&&Math.random()<dt*7){const v=new THREE.Vector3();sword.localToWorld(v.set(0,.3+Math.random()*.6,0));burst(v,1,[0x9fe8ff,0xffffff],.2,.3)}
   if(cheer>0){cheer-=dt;const u=allana.userData;const j=Math.abs(Math.sin(cheer*8));u.body.position.y=j*.35;u.arms.forEach((a,i)=>{a.rotation.z=(i?1:-1)*2.5;a.rotation.x=0});u.knees.forEach(k=>k.rotation.x=(1-j)*.7)}
   if(state==='menu'){allana.rotation.y=Math.sin(clock*.8)*.7;animate(allana,0,dt)}
   if(state!=='wake')momStep(dt);
@@ -731,6 +752,7 @@ function step(dt){
   if(state==='school')move(dt);
   if(phase===2)schoolStep(dt);
   if(phase===3)classStep(dt);
+  if(phase===4)yardStep(dt);
   if(state==='play'){
     move(dt);swordStep(dt);sleepy-=dt;invul-=dt;
     if(monsterOn){
@@ -752,6 +774,7 @@ function step(dt){
   const k=state==='menu'?1:Math.min(1,dt*4);
   if(phase===2){cx=Math.max(X0-2.5,Math.min(X0+2.5,p.x));cz=p.z-1.2;if(state==='shelp'||state==='sangry'||state==='send'){const a=state==='sangry'&&!flag.stop?(cloud?cloud.position:allana.position):teacher.position;cz=(kid.position.z+a.z)/2;cx=(kid.position.x+a.x)/2;h=tall?6.5:4.2;back=tall?8.5:6}}
   if(phase===3&&state!=='menu'){cx=X1;cz=-.6;h=tall?4.6:3.4;back=tall?9.4:6.2;ly=.9}
+  if(phase===4&&state!=='menu'){cx=X2;cz=tall?.1:0;h=tall?5:3.8;back=tall?8.7:6.4;ly=tall?.2:.5}
   sun.position.set(cx+6,9,cz+7);sun.target.position.set(cx,0,cz);
   if(phase===2&&state==='sangry'&&!cloud&&sc<2.2){cx=p.x;cz=p.z;h=2.4;back=tall?4.6:3.6;ly=1.35}
   cam.position.x+=(cx-cam.position.x)*k;cam.position.y+=(h-cam.position.y)*k;cam.position.z+=(cz+back-cam.position.z)*k;
@@ -838,7 +861,7 @@ const face=(c,o)=>c.rotation.y=Math.atan2(o.position.x-c.position.x,o.position.z
 function snapCamera(){const p=allana.position,tall=cam.aspect<1;cam.position.set(p.x,tall?8.6:5.4,p.z+(tall?9.6:6.8))}
 function startSchool(){
   flushVoice();
-  leaveClass();phase=2;closePanel();$('panel').classList.remove('low');sch.visible=true;
+  leaveYard();leaveClass();phase=2;closePanel();$('panel').classList.remove('low');sch.visible=true;
   monsterOn=false;monster.visible=false;marker.visible=ring.visible=false;fairy.visible=false;portal.visible=false;door.visible=true;cast=null;swing=-1;slash.visible=false;cheer=0;target=null;q=0;
   shots.forEach(s=>{scene.remove(s.m);scene.remove(s.beam)});shots=[];
   lives=3;hurt=0;calm=0;calmCd=0;sc=0;flag={};
@@ -985,7 +1008,7 @@ function leaveClass(){
   if(allana.userData.pack)allana.userData.pack.visible=true;
 }
 function startClass(){
-  flushVoice();stopEar();phase=3;state='class';closePanel();
+  leaveYard();flushVoice();stopEar();phase=3;state='class';closePanel();
   sch.visible=false;cls.visible=true;cls.add(teacher,kid);
   monsterOn=false;monster.visible=false;marker.visible=ring.visible=false;fairy.visible=false;portal.visible=false;cast=null;swing=-1;slash.visible=false;cheer=0;target=null;shake=0;
   shots.forEach(x=>{scene.remove(x.m);scene.remove(x.beam)});shots=[];
@@ -1047,8 +1070,8 @@ function win(together){
 }
 function classEnd(){
   state='cend';hud();sayId('sala_fim');$('panel').classList.remove('low');
-  panel(`<h1>🌟 Parabéns, ${me().replace(/[<>&]/g,'')}!</h1><p class="moral">Para pedir: <b>por favor</b> 🙏<br>Para agradecer: <b>obrigada</b> 💛</p><p>O Resmungão virou seu amigo! 💚</p><p class="stars">⭐⭐⭐</p><button class="go" id="again">Jogar de novo</button><button class="chip" id="home">Voltar ao menu</button>`);
-  $('again').onclick=startClass;$('home').onclick=()=>location.reload();
+  panel(`<h1>🌟 Parabéns, ${me().replace(/[<>&]/g,'')}!</h1><p class="moral">Para pedir: <b>por favor</b> 🙏<br>Para agradecer: <b>obrigada</b> 💛</p><p>O Resmungão virou seu amigo! 💚</p><p class="stars">⭐⭐⭐</p><button class="go" id="toyard">Ir para o recreio ▶</button><button class="chip" id="again">Jogar de novo</button><button class="chip" id="home">Voltar ao menu</button>`);
+  $('toyard').onclick=startYard;$('again').onclick=startClass;$('home').onclick=()=>location.reload();
 }
 function classStep(dt){
   if(C.next&&!talking()&&(C.wait-=dt)<=0){const f=C.next;C.next=null;f()}
@@ -1061,7 +1084,181 @@ function classStep(dt){
   const b=$('mic')||document.querySelector('.words');if(b)b.classList.toggle('wait',talking());
 }
 
+/* ================= FASE 4: o recreio ================= */
+const X2=300,SEAT={x:X2-.25,z:-.35};
+const yard=group(0,0);yard.visible=false;
+(function buildYard(){
+  const g=yard;
+  mesh(new THREE.PlaneGeometry(60,50),textured(tex(256,(c,s)=>{c.fillStyle='#7cbd61';c.fillRect(0,0,s,s);for(let i=0;i<3000;i++){c.fillStyle=`rgba(${rnd()<.5?'30,90,30':'200,240,150'},.18)`;c.fillRect(rnd()*s,rnd()*s,2,5)}},16,14),1),X2,-.02,-4,g).rotation.x=-Math.PI/2;
+  cyl(2.9,2.9,.03,mat(0xf2d9a0,1),X2,.0,-.2,g);
+  const cols=[0xf28b82,0xfbd05b,0x8fd18b,0x7ec8f0,0xc7a3ee];
+  for(let i=0;i<22;i++)box(.7,1,.16,mat(cols[i%5]),X2-7.9+i*.75,.5,-4.6,g,.07);
+  box(9,3.4,.6,plaster('#ffe2a8'),X2,1.7,-7,g);for(const x of[-3,-1,1,3]){box(1.3,1.2,.08,white,X2+x,2.2,-6.66,g);mesh(new THREE.PlaneGeometry(1.1,1),sky,X2+x,2.2,-6.6,g)}
+  for(const [x,z] of[[-4,-3.4],[4.2,-3],[-6,0],[6,.5]]){cyl(.2,.28,1.5,darkWood,X2+x,.75,z,g);[[0,2.1,.95],[.55,1.8,.6],[-.55,1.85,.65],[0,2.7,.6]].forEach(q=>ball(q[2],mat(0x63b556,.95),X2+x+q[0],q[1],z,g))}
+  /* banquinho do canto */
+  box(.8,.1,.45,lightWood,SEAT.x,.42,SEAT.z,g);for(const s of[-.32,.32])box(.08,.4,.4,darkWood,SEAT.x+s,.2,SEAT.z,g);
+  /* escorregador e balanço */
+  box(1,.1,.9,mat(0xef4d4d,.4),X2+2.9,1.3,-2.6,g);const sl=box(.8,.09,2,mat(0xfbd05b,.3),X2+2.9,.7,-1.4,g);sl.rotation.x=.64;for(const x of[-.45,.45])cyl(.05,.05,1.3,chrome,X2+2.9+x,.65,-2.9,g);
+  for(const x of[-3.7,-2.3])cyl(.06,.06,2.2,mat(0x3f86d6,.5),X2+x,1.1,-2.2,g);box(1.5,.12,.12,mat(0x3f86d6,.5),X2-3,2.2,-2.2,g);for(const x of[-3.2,-2.8])cyl(.012,.012,1.6,chrome,X2+x,1.4,-2.2,g);box(.55,.07,.25,mat(0xef4d4d,.4),X2-3,.6,-2.2,g);
+})();
+const yardBall=ball(.22,mat(0xe23d3d,.3),X2,.22,0,yard);
+const icon=e=>tex(128,c=>{c.font='100px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(e,64,70)});
+const heartTex=icon('💖');
+
+/* coleguinhas: meninas que podem virar monstrinhas */
+const GIRLS=[['#e5ab7d','#120b08','longo','#ff6fae',0x86c95a],['#9c6440','#120b08','coque','#35c7b5',0xa985e0],['#f6d0b1','#e2b04a','cacheado','#ffb020',0xff8a6b],['#6b422a','#3b2214','chiquinhas','#ef4d4d',0x6fc3e8]];
+const girls=GIRLS.map(([skin,hair,style,top,monsterColor])=>{
+  const c=person({skin,hair,style,eyes:'#2a1a10',top,bottom:'#35507a',dots:true});scene.remove(c);yard.add(c);c.scale.setScalar(.95);
+  const head=c.userData.head,face_=frown(head),horns=group(0,0,head);
+  for(const s of[-1,1]){const h=mesh(new THREE.ConeGeometry(.085,.32,14),mat(0xfff0b0,.5),s*.2,.47,.08,horns);h.rotation.z=-s*.4;
+    const f=mesh(new THREE.ConeGeometry(.032,.09,8),white,s*.05,-.21,.415,horns);f.rotation.x=Math.PI}
+  return{c,skin:head.children[0].material,human:new THREE.Color(skin),monsterColor,extra:[face_,horns]};
+});
+/* olha para a Allana, mas sem esconder a carinha da câmera */
+const peek=c=>c.rotation.y=Math.atan2(allana.position.x-c.position.x,allana.position.z-c.position.z)*.4;
+function setMonster(g,on){g.monster=on;g.skin.color.set(on?g.monsterColor:g.human);g.extra.forEach(o=>o.visible=on)}
+function transform(g,on){if(g.monster===on)return;setMonster(g,on);burst(g.c.position.clone().setY(1.1),30,on?[0xc7a3ee,0x86c95a,0xffffff]:[0xffe066,0xff9ee0,0xffffff],3.5,2.5);beep(on?180:900,.25,on?'sawtooth':'triangle')}
+
+const PLAY=[[.55,-1.4],[1.55,-1],[.65,-.2],[1.6,.3]].map(([x,z])=>({x:X2+x,z}));
+const RING=[[-1.65,-.5],[-1,-1.55],[.6,-1.5],[1.25,-.3]].map(([x,z])=>({x:X2+x,z}));
+let Y={step:'',hits:0},hearts=[];
+function yardNext(f,wait=.5){Y.next=f;Y.wait=wait}
+function yardStepTo(step){Y.step=step;Y.t=0;hud()}
+function leaveYard(){
+  yard.visible=false;sch.add(teacher);teacher.visible=true;Y={step:'',hits:0};
+  hearts.forEach(h=>yard.remove(h.m));hearts=[];
+}
+function resetStage(){
+  Y.hits=0;
+  flushVoice();closePanel();$('panel').classList.remove('low');$('talk').style.display='none';
+  if(angry){angry.parent.remove(angry);angry=null}if(cloud){scene.remove(cloud);cloud=null}
+  hearts.forEach(h=>yard.remove(h.m));hearts=[];allana.visible=true;allana.userData.body.position.x=0;allana.userData.head.rotation.set(0,0,0);
+  girls.forEach(g=>{g.c.visible=true;g.love=0;g.friend=false;g.push=0});
+  teacher.visible=false;teacher.position.set(X2+3.6,0,.4);yardBall.visible=true;
+}
+function startYard(){
+  leaveClass();stopEar();phase=4;state='yard';resetStage();
+  sch.visible=false;yard.visible=true;yard.add(teacher);
+  monsterOn=false;monster.visible=false;marker.visible=ring.visible=false;fairy.visible=false;portal.visible=false;cast=null;swing=-1;slash.visible=false;cheer=0;target=null;shake=0;q=0;
+  shots.forEach(x=>{scene.remove(x.m);scene.remove(x.beam)});shots=[];
+  if(sword)sword.visible=false;
+  const u=allana.userData;u.clothes.map=fabric('#ffffff').map;u.clothes.color.set('#ffffff');u.pants.color.set('#2456c9');if(u.pack)u.pack.visible=false;
+  $('sword').style.display=$('throw').style.display=$('calm').style.display='none';
+  girls.forEach((g,i)=>{setMonster(g,false);g.c.position.set(PLAY[i].x,0,PLAY[i].z);g.c.rotation.set(0,-.5,0)});
+  allana.position.set(X2-1.6,0,1);allana.rotation.set(0,2,0);
+  Y={step:'',hits:0};yardStepTo('arrive');cam.position.set(X2,cam.aspect<1?5:3.8,cam.aspect<1?8.8:6.4);
+  sayId('rec_oi');
+}
+function taunt(){
+  yardStepTo('taunt');sayId('rec_monstro');sayId('rec_provoca');
+  girls.forEach(g=>transform(g,true));shake=.4;yardNext(choose,.3);
+}
+function seatMonsters(){
+  resetStage();yardStepTo('choose');
+  allana.position.set(SEAT.x,0,SEAT.z);allana.rotation.set(0,0,0);
+  girls.forEach((g,i)=>{setMonster(g,true);g.c.position.set(RING[i].x,0,RING[i].z);peek(g.c)});
+  choose();
+}
+function choose(){
+  yardStepTo('choose');sayId('rec_escolha');
+  panel(`<div class="choices"><button class="choice" data-c="teacher">👩‍🏫<small>Chamar a professora</small></button><button class="choice" data-c="love">💖<small>Poder do amor</small></button><button class="choice" data-c="fight">😠<small>Entrar na confusão</small></button></div>`);
+  $('panel').classList.add('low');
+  document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
+    closePanel();$('panel').classList.remove('low');flushVoice();Y.next=null;const c=b.dataset.c;
+    if(c==='teacher'){yardStepTo('teacher');sayId('rec_socorro');teacher.visible=true;[988,1319,988,1319].forEach((f,i)=>beep(f,.12,'square',i*.14))}
+    else if(c==='love'){yardStepTo('love');sayId('rec_amor');panel('<button id="love" aria-label="Jogar amor">💖</button>');$('panel').classList.add('low');$('love').onclick=throwLove;tada()}
+    else{yardStepTo('fight');angry=frown(allana.userData.head);sayId('rec_briga');beep(150,.5,'sawtooth');shake=.3}
+  });
+}
+function throwLove(){
+  if(Y.step!=='love'||Y.cool>0)return;
+  const left=girls.filter(g=>!g.friend);if(!left.length)return;
+  /* mira na monstrinha com menos corações a caminho */
+  const flying=g=>g.love+hearts.filter(h=>h.g===g).length,open_=left.filter(g=>flying(g)<2);if(!open_.length)return;
+  const g=open_.sort((a,b)=>flying(a)-flying(b))[0],m=new THREE.Sprite(new THREE.SpriteMaterial({map:heartTex,transparent:true,depthWrite:false,toneMapped:false}));
+  m.scale.setScalar(.55);yard.add(m);hearts.push({m,g,t:0});Y.cool=.3;Y.cast=.35;face(allana,g.c);beep(660,.12,'triangle');beep(990,.16,'triangle',.08);
+}
+function loveHit(g){
+  g.love++;g.push=.6;Y.hits++;hud();shake=.18;beep(1200,.2,'triangle');burst(g.c.position.clone().setY(1.2),22,[0xff7aa8,0xffc2ec,0xffffff],3,2.5);
+  if(g.love>=2){g.friend=true;transform(g,false);say(line('rec_carinho'),true)}
+  if(girls.every(x=>x.friend)){closePanel();$('panel').classList.remove('low');makeUp('amor')}
+}
+function makeUp(how){
+  yardStepTo('sorry');Y.how=how;teacher.userData.arms[1].rotation.x=0;
+  girls.forEach(g=>{transform(g,false);g.friend=true});
+  sayId('rec_desculpa');sayId('rec_sim');yardNext(()=>{yardStepTo('party');tada();sayId('rec_fim_'+how);yardNext(()=>yardEnd(how),1.5)},.8);
+}
+function yardEnd(how){
+  Y.step='end';hud();
+  const n=me().replace(/[<>&]/g,''),txt={amor:['💖 Que coração grande, '+n+'!','Gentileza também é um poder.<br><b>Se continuarem incomodando, chame um adulto.</b>'],
+    prof:['🌟 Muito bem, '+n+'!','Quando incomodam você,<br><b>pedir ajuda a um adulto é ter coragem.</b>'],
+    briga:['💭 Lição do dia','Sentir raiva é normal, mas brigar machuca e não resolve.<br><b>Vamos tentar outro jeito?</b>']}[how];
+  panel(`<h1>${txt[0]}</h1><p class="moral">${txt[1]}</p><p class="stars">${how==='briga'?'🫂':'🤝💛'}</p><button class="go" id="again">${how==='briga'?'Tentar outro jeito':'Escolher outro jeito'}</button><button class="chip" id="home">Voltar ao menu</button>`);
+  $('again').onclick=seatMonsters;$('home').onclick=()=>location.reload();
+}
+function sit(){
+  const u=allana.userData;u.body.position.y=-.1;u.legs.forEach(l=>l.rotation.x=-1.45);u.knees.forEach(k=>k.rotation.x=1.45);
+  u.arms.forEach((a,i)=>{a.rotation.x=-.55;a.rotation.z=(i?1:-1)*-.12;u.elbows[i].rotation.x=-.6});u.head.rotation.set(.3,0,0);
+}
+function yardStep(dt){
+  Y.t+=dt;Y.cool-=dt;Y.cast-=dt;const st=Y.step,p=allana.position;
+  if(Y.next&&!talking()&&(Y.wait-=dt)<=0){const f=Y.next;Y.next=null;f()}
+  yardBall.position.y=.22+((st==='arrive'||st==='party')?Math.abs(Math.sin(clock*4))*.9:0);
+  yardBall.position.x=X2+(st==='party'?Math.sin(clock*2)*1.2:1.1);yardBall.position.z=st==='party'?1.1:-.7;
+  const idle=()=>{animate(allana,0,dt);girls.forEach(g=>animate(g.c,0,dt));animate(teacher,0,dt)};
+  if(st==='arrive'){
+    girls.forEach((g,i)=>{animate(g.c,0,dt);g.c.userData.body.position.y=Math.abs(Math.sin(clock*5+i))*.18});
+    if(moveTo(allana,X2-.35,-.3,1.3,dt)&&!talking()){allana.rotation.y=1.6;yardStepTo('ask');sayId('rec_posso');yardNext(()=>{yardStepTo('no');girls.forEach(g=>face(g.c,allana));sayId('rec_nao');beep(180,.3,'square');yardNext(()=>{yardStepTo('corner');sayId('rec_canto')},.4)},.3)}
+  }else if(st==='ask'||st==='no'){
+    idle();if(st==='no'){allana.userData.head.rotation.x=.3;girls.forEach((g,i)=>{const a=g.c.userData.arms;a.forEach((m,k)=>{m.rotation.x=-.9;m.rotation.z=(k?-1:1)*.5})})}
+  }else if(st==='corner'){
+    girls.forEach(g=>animate(g.c,0,dt));
+    if(Y.sat){sit();if((Y.sat+=dt)>2.2&&!talking()){Y.sat=0;taunt()}}
+    else if(moveTo(allana,SEAT.x,SEAT.z,1.2,dt)){allana.rotation.y=0;Y.sat=.01}
+  }else if(st==='taunt'||st==='choose'){
+    animate(allana,0,dt);sit();
+    girls.forEach((g,i)=>{const at=RING[i];if(moveTo(g.c,at.x+Math.sin(clock*2+i*2)*.14,at.z+Math.cos(clock*2.4+i)*.12,2,dt)){peek(g.c);const u=g.c.userData,j=Math.abs(Math.sin(clock*6+i*1.3));u.body.position.y=j*.22;u.arms.forEach((a,k)=>{a.rotation.z=(k?1:-1)*(1.6+j*.8);a.rotation.x=-.3})}});
+    if(Math.random()<dt*2.5)beep(200+Math.random()*120,.08,'square');
+  }else if(st==='love'){
+    animate(allana,0,dt);const u=allana.userData;if(Y.cast>0)u.arms.forEach(a=>{a.rotation.x=-1.55;a.rotation.z=0});else u.arms.forEach((a,i)=>{a.rotation.x=-.5;a.rotation.z=(i?1:-1)*.3});
+    girls.forEach((g,i)=>{const at=RING[i],back=g.push>0?.5:0;g.push-=dt;const dx=at.x-SEAT.x,dz=at.z-SEAT.z,d=Math.hypot(dx,dz)||1,sway=g.friend?0:Math.sin(clock*3+i*1.7)*.3;
+      if(moveTo(g.c,at.x+dx/d*back-dz/d*sway,at.z+dz/d*back+dx/d*sway,2.4,dt))peek(g.c);
+      if(g.push>.2)g.c.rotation.y+=clock*14;else if(!g.friend)g.c.userData.body.position.y=Math.abs(Math.sin(clock*8+i))*.25;else g.c.userData.arms.forEach((a,k)=>a.rotation.z=(k?1:-1)*.2)});
+    hearts=hearts.filter(h=>{h.t+=dt*2.2;const t=Math.min(1,h.t),to=h.g.c.position;h.m.position.set(p.x+(to.x-p.x)*t,1.1+Math.sin(t*Math.PI)*.8,p.z+(to.z-p.z)*t);h.m.material.rotation=Math.sin(t*12)*.3;
+      if(t<1)return true;yard.remove(h.m);return (loveHit(h.g),false)});
+  }else if(st==='teacher'){
+    animate(allana,0,dt);const there=moveTo(teacher,X2+1.3,.75,3,dt);
+    if(!there){sit();girls.forEach(g=>{animate(g.c,0,dt);face(g.c,teacher)})}
+    else{sit();teacher.rotation.y=-1.1;girls.forEach(g=>{animate(g.c,0,dt);face(g.c,teacher);g.c.userData.head.rotation.x=.3});const a=teacher.userData.arms[1];a.rotation.x=-1.4+Math.sin(clock*7)*.2;
+      if(!Y.spoke){Y.spoke=1;sayId('rec_prof')}else if(!talking()){Y.spoke=0;makeUp('prof')}}
+  }else if(st==='fight'){
+    if(!cloud){girls.forEach(g=>animate(g.c,0,dt));animate(teacher,0,dt);
+      if(Y.t<1.4){animate(allana,0,dt);const u=allana.userData;u.body.position.x=Math.sin(clock*40)*.02;u.arms.forEach((a,i)=>{a.rotation.z=(i?1:-1)*.5;u.elbows[i].rotation.x=-1.5})}
+      else{allana.userData.body.position.x=0;if(moveTo(allana,X2,-1,4,dt)){cloud=new THREE.Group();scene.add(cloud);cloud.position.set(X2,.9,-.8);for(let i=0;i<22;i++)ball(.34+rnd()*.34,own(0xf1e6d2,1),(rnd()-.5)*2.2,(rnd()-.5)*1.1,(rnd()-.5)*1.1,cloud,14);allana.visible=false;girls.forEach(g=>g.c.visible=false);Y.t=0}}
+    }else{
+      cloud.children.forEach((c,i)=>c.scale.setScalar(.8+Math.abs(Math.sin(clock*9+i))*.45));cloud.rotation.y+=dt*4;shake=Math.max(shake,.08);
+      if(Math.random()<dt*25)burst(cloud.position.clone(),2,[0xffe066,0xff7a3c,0xffffff],5,3);if(Math.random()<dt*6)beep(120+Math.random()*200,.1,'square');
+      teacher.visible=true;
+      if(moveTo(teacher,X2+.4,.9,2.4,dt)&&Y.t>3.5){scene.remove(cloud);cloud=null;allana.visible=true;allana.position.set(X2-.7,0,-.3);allana.rotation.y=.6;
+        girls.forEach((g,i)=>{g.c.visible=true;g.c.position.set(PLAY[i].x,0,PLAY[i].z);face(g.c,teacher);transform(g,false)});if(angry){angry.parent.remove(angry);angry=null}
+        yardStepTo('stop');sayId('pro_parem');yardNext(()=>{sayId('rec_fim_briga');yardNext(()=>yardEnd('briga'),.8)},.5)}
+    }
+  }else if(st==='stop'){
+    idle();face(teacher,allana);allana.userData.head.rotation.x=.35;girls.forEach(g=>g.c.userData.head.rotation.x=.35);const a=teacher.userData.arms[0];a.rotation.x=-1.4+Math.sin(clock*7)*.2;
+  }else if(st==='sorry'){
+    animate(allana,0,dt);allana.rotation.y=lerpA(allana.rotation.y,0,Math.min(1,dt*6));animate(teacher,0,dt);
+    girls.forEach((g,i)=>{if(moveTo(g.c,RING[i].x,RING[i].z,1.5,dt))peek(g.c)});
+  }else{
+    /* festa: roda em volta da Allana */
+    animate(allana,0,dt);animate(teacher,0,dt);moveTo(allana,X2,-.2,2,dt);allana.rotation.y=Math.sin(clock*3)*.6;
+    const jump=(c,n)=>{const u=c.userData,j=Math.abs(Math.sin(clock*7+n));u.body.position.y=j*.28;u.arms.forEach((a,i)=>{a.rotation.z=(i?1:-1)*(2.2+j*.4);a.rotation.x=0})};
+    jump(allana,0);
+    girls.forEach((g,i)=>{const a=clock*.9+i*Math.PI/2;moveTo(g.c,X2+Math.cos(a)*1.45,-.2+Math.sin(a)*1.15,3,dt);jump(g.c,i+1)});
+    if(Math.random()<dt*14)burst(new THREE.Vector3(X2+(Math.random()-.5)*4,3,-1+Math.random()*1.5),2,CONFETTI,1.5,.5);
+  }
+}
+
 let last=performance.now();
 R.setAnimationLoop(t=>{const dt=Math.min(.05,(t-last)/1000);last=t;step(dt);R.render(scene,cam)});
-window.__t={get cls(){return{grump:grump.visible?+grump.scale.x.toFixed(2):0,party:!!C.party,state,open:C.open,i:C.i,stars:C.stars,useButtons}},get school(){return{state,lives,x:allana.position.x,z:allana.position.z}},get busy(){return !!cast||shots.length>0},attack,near:()=>{monster.position.set(allana.position.x+1.4,0,allana.position.z+.3)},step,render:()=>R.render(scene,cam),stop:()=>R.setAnimationLoop(null),get s(){return{state,q,bag,hits,monsterOn,x:allana.position.x,z:allana.position.z}},go:(x,z)=>target=new THREE.Vector3(x,0,z),throwToy,give:n=>{bag=n;hud()}};
+window.__t={get yard(){return{step:Y.step,hits:Y.hits,monsters:girls.filter(g=>g.monster).length}},get cls(){return{grump:grump.visible?+grump.scale.x.toFixed(2):0,party:!!C.party,state,open:C.open,i:C.i,stars:C.stars,useButtons}},get school(){return{state,lives,x:allana.position.x,z:allana.position.z}},get busy(){return !!cast||shots.length>0},attack,near:()=>{monster.position.set(allana.position.x+1.4,0,allana.position.z+.3)},step,render:()=>R.render(scene,cam),stop:()=>R.setAnimationLoop(null),get s(){return{state,q,bag,hits,monsterOn,x:allana.position.x,z:allana.position.z}},go:(x,z)=>target=new THREE.Vector3(x,0,z),throwToy,give:n=>{bag=n;hud()}};
 </script></body></html>

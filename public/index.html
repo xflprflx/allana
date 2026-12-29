@@ -555,6 +555,8 @@ const LINES=[
  ['tg_serrote','Tio Gordo','Pare aí! Serrote tem dentes que cortam. Me peça ajuda.'],
  ['tg_furadeira','Tio Gordo','Não mexa! Furadeira é só para adulto. Me peça ajuda.'],
  ['av_eu','Allana','Eu pego!'],
+ ['tg_toca','Tio Gordo','Enquanto eu pego, toca o meu violão!'],
+ ['tg_bravo','Tio Gordo','Que som bonito, {nome}! Você toca muito!'],
  ['gran_fim','Narração','Parabéns, {nome}! Você ajudou muito e soube pedir ajuda.']];
 let AC,muted=false;
 function beep(f,d=.15,type='sine',when=0,vol=.14){if(!AC||muted)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(cur?Math.min(vol,.05):vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}
@@ -1706,13 +1708,13 @@ const kitchen=group(0,0,gran),shop=group(0,0,gran);
   for(const x of[-1.4,0,1.4]){box(1.2,.55,.04,mat(0x6ea79d,.5),X5+x,.36,-1.91,kitchen);ball(.035,gold,X5+x,.55,-1.87,kitchen)}
   cyl(.3,.3,.02,mat(0x2b2f38,.6),X5+.3,.805,-2.15,kitchen);
   for(let i=0;i<8;i++){const a=i*.785,f=mesh(new THREE.ConeGeometry(.045,.13,8),glow(i%2?0xff8a2a:0xffd23a,.9),X5+.3+Math.cos(a)*.3,.87,-2.15+Math.sin(a)*.2,kitchen);f.castShadow=false}
-  box(1.9,.09,1.15,lightWood,X5,.62,.15,kitchen);for(const x of[-.82,.82])for(const z of[-.42,.42])cyl(.055,.055,.6,darkWood,X5+x,.3,.15+z,kitchen);
-  box(1.95,.02,.55,fabric('#e8775c','#fff1e8',4,2),X5,.672,.15,kitchen,.008);
+  box(1.6,.09,1.1,lightWood,X5,.62,.15,kitchen);for(const x of[-.68,.68])for(const z of[-.42,.42])cyl(.055,.055,.6,darkWood,X5+x,.3,.15+z,kitchen);
+  box(1.65,.02,.55,fabric('#e8775c','#fff1e8',4,2),X5,.672,.15,kitchen,.008);
   /* oficina: bancada e quadro de ferramentas */
   box(3.9,.1,.85,darkWood,X5,.75,-2.3,shop);for(const x of[-1.8,1.8])box(.14,.72,.6,darkWood,X5+x,.36,-2.3,shop);
   box(3.4,1.3,.08,wood('#c08a58',6),X5,1.9,-3.26,shop);for(let i=0;i<14;i++)ball(.03,chrome,X5-1.5+(i%7)*.5,1.55+Math.floor(i/7)*.7,-3.2,shop);
   box(1.5,.5,.8,lightWood,X5,.25,.15,shop);box(1.3,.12,.55,wood('#8a5a36',3),X5,.56,.15,shop);
-  cyl(.34,.34,.06,darkWood,X5-1.6,.42,.3,g);for(const a of[0,2.1,4.2])cyl(.035,.035,.42,darkWood,X5-1.6+Math.cos(a)*.22,.21,.3+Math.sin(a)*.22,g);
+  cyl(.34,.34,.06,darkWood,X5-1.8,.42,.3,g);for(const a of[0,2.1,4.2])cyl(.035,.035,.42,darkWood,X5-1.8+Math.cos(a)*.22,.21,.3+Math.sin(a)*.22,g);
 })();
 const granny=person({adult:true,skin:'#c98d62',hair:'#dcdcdc',style:'coque',eyes:'#2a1a10',top:'#c7548a',bottom:'#5b4a8a'}),
   grandpa=person({adult:true,skin:'#b97c52',hair:'#cfcfcf',style:'curto',eyes:'#2a1a10',top:'#4a7a5a',bottom:'#4a4038'}),
@@ -1733,9 +1735,9 @@ const guitarWood=own('#c8843c',.4),guitar=group(0,0,uncle.userData.body);
   g.position.set(-.06,.97,.45);g.rotation.z=.32})();
 /* leva a mão até um ponto do corpo, dobrando o cotovelo para fora */
 const DOWN=new THREE.Vector3(0,-1,0);
-function reach(i,target){
-  const u=uncle.userData,a=u.arms[i],e=u.elbows[i],k=1.22;a.scale.setScalar(k);a.position.z=.1;
-  const L1=.3*k,L2=.29*k,d=target.clone().sub(a.position),len=Math.min(d.length(),L1+L2-.004);d.normalize();
+function reach(who,i,target){
+  const u=who.userData,a=u.arms[i],e=u.elbows[i],adult=who===uncle,k=adult?1.22:1.18;a.scale.setScalar(k);a.position.z=adult?.1:.07;
+  const L1=-e.position.y*k,L2=L1*.97,d=target.clone().sub(a.position),len=Math.min(d.length(),L1+L2-.004);d.normalize();
   const bend=Math.acos(Math.max(-1,Math.min(1,(L1*L1+len*len-L2*L2)/(2*L1*len))));
   const pole=new THREE.Vector3(i?1:-1,-.7,-.2);pole.addScaledVector(d,-pole.dot(d)).normalize();
   const elbow=d.clone().multiplyScalar(Math.cos(bend)).addScaledVector(pole,Math.sin(bend)).multiplyScalar(L1).add(a.position);
@@ -1743,16 +1745,22 @@ function reach(i,target){
   const fore=a.position.clone().addScaledVector(d,len).sub(elbow).normalize().applyQuaternion(a.quaternion.clone().invert());
   e.quaternion.setFromUnitVectors(DOWN,fore);
 }
-const onGuitar=(x,y,z)=>new THREE.Vector3(x,y,z).applyEuler(guitar.rotation).add(guitar.position);
+/* o violão fica com o tio, descansa no banco ou vai para a Allana */
+function holdGuitar(who){
+  if(who==='rest'){gran.add(guitar);guitar.position.set(UNCLE_HOME.x-.05,.66,UNCLE_HOME.z);guitar.rotation.set(-.5,.45,.3);guitar.scale.setScalar(1)}
+  else{who.userData.body.add(guitar);const adult=who===uncle;guitar.position.set(adult?-.06:-.03,adult?.97:.72,adult?.45:.29);guitar.rotation.set(0,0,.32);guitar.scale.setScalar(adult?1:.68)}
+  guitar.visible=true;
+}
+const onGuitar=(x,y,z)=>new THREE.Vector3(x,y,z).multiply(guitar.scale).applyEuler(guitar.rotation).add(guitar.position);
 let beat=0,swing_=0,lastStrum=-9;
-function strum(playing){
+function strum(playing,who=uncle){
   /* esquerda no braço do violão, direita tocando as cordas na boca */
   const since=beat-lastStrum,down=playing&&since<.75?Math.cos(since/.75*Math.PI)*swing_:0;
-  reach(1,onGuitar(.56+(playing?Math.floor(beat/8)%2*.07:0),-.01,.07));
-  reach(0,onGuitar(.02,.05-down*.11,.14));
+  reach(who,1,onGuitar(.56+(playing?Math.floor(beat/8)%2*.07:0),-.01,.07));
+  reach(who,0,onGuitar(.02,.05-down*.11,.14));
 }
-function unpose(){
-  const u=uncle.userData;u.arms.forEach((a,i)=>{a.scale.setScalar(1);a.position.z=0;a.rotation.set(0,0,(i?1:-1)*.16);u.elbows[i].rotation.set(-.18,0,0)});
+function unpose(who=uncle){
+  const u=who.userData;u.arms.forEach((a,i)=>{a.scale.setScalar(1);a.position.z=0;a.rotation.set(0,0,(i?1:-1)*.16);u.elbows[i].rotation.set(-.18,0,0)});
   u.head.rotation.z=0;u.body.rotation.z=0;
 }
 /* música animada: baixo, batida e melodia, quatro compassos que se repetem */
@@ -1760,14 +1768,14 @@ const CHORDS=[[131,196,[262,330,392]],[175,262,[349,440,523]],[196,294,[392,494,
 const TUNE=[659,0,784,659,880,784,659,0, 698,0,880,698,1047,880,698,0, 784,784,0,784,988,880,784,698, 659,784,659,523,587,659,523,0];
 const STRUM={0:1,2:1,3:-1,5:-1,6:1,7:-1},EIGHTH=.2;
 let step8=0,acc8=0;
-function music(dt){
+function music(dt,who=uncle){
   beat+=dt/EIGHTH;acc8+=dt;
   if(acc8<EIGHTH)return;acc8%=EIGHTH;
   const k=step8%8,[low,high,chord]=CHORDS[Math.floor(step8/8)%4],note=TUNE[step8%TUNE.length];
   if(k===0||k===4)beep(k?high:low,.3,'sine',0,.13);
   if(STRUM[k]){swing_=STRUM[k];lastStrum=beat;(swing_>0?chord:[...chord].reverse()).forEach((f,i)=>beep(f,.22,'triangle',i*.014,.045))}
   if(note)beep(note,.17,'square',0,.028);
-  if(k===0||k===4)burst(new THREE.Vector3(uncle.position.x+.5,1.55,uncle.position.z+.35),1,[0xffd93d,0x8ae6ff,0xff9ee0],.5,1.2);
+  if(k===0||k===4)burst(new THREE.Vector3(who.position.x+.5,who===uncle?1.55:1.3,who.position.z+.35),1,[0xffd93d,0x8ae6ff,0xff9ee0],.5,1.2);
   step8++;
 }
 /* sentado, batendo o pé e balançando a cabeça no ritmo */
@@ -1803,7 +1811,7 @@ const TASKS=[
 /* lugar na bancada e lugar na mesa de cada item */
 const SHELF=[-1.5,-.9,-.3,.3,.9,1.5],DROP=[[-.65,.35],[-.4,-.05],[-.1,.38],[.2,-.05],[.45,.32],[.72,-.02]];
 const halo=mesh(new THREE.TorusGeometry(.3,.035,8,36),glow(0xfff07a),0,0,0,gran);halo.rotation.x=Math.PI/2;halo.castShadow=false;
-const UNCLE_HOME={x:X5-1.6,z:.3},HELPER={x:X5+1.3,z:.35},KID_HOME={x:X5+.35,z:-.75},BESIDE={x:X5+2.15,z:-.15};
+const UNCLE_HOME={x:X5-1.8,z:.3},HELPER={x:X5+1.3,z:.35},KID_HOME={x:X5+.2,z:1.45},BESIDE={x:X5+2.15,z:-.15},SIDE_F={x:X5-1.1,z:1.1},SIDE_B={x:X5-1.1,z:-1.55},LISTEN={x:X5-.15,z:-.9};
 let G={step:''};
 function granStepTo(step){G.step=step;G.t=0;const ask=step==='choose';$('choose').style.display=ask?'flex':'none';$('want').style.display=['ask','choose','walk','carry','uncle','ucarry'].includes(step)?'block':'none'}
 function setTask(k){
@@ -1815,6 +1823,7 @@ function setTask(k){
   for(const c of[granny,grandpa]){const at=c===T.who?HELPER:BESIDE;c.position.set(at.x,0,at.z);c.rotation.set(0,c===T.who?-.45:-.3,0);c.visible=true}
   allana.position.set(KID_HOME.x,0,KID_HOME.z);allana.rotation.set(0,-.2,0);
   uncle.position.set(UNCLE_HOME.x,0,UNCLE_HOME.z);uncle.rotation.set(0,.45,0);
+  unpose(allana);holdGuitar(uncle);G.kid='';
   granStepTo('intro');T.intro.forEach(sayId);
 }
 function startGran(){
@@ -1826,14 +1835,14 @@ function startGran(){
   buildAllana();const u=allana.userData;if(u.pack)u.pack.visible=false;u.body.position.set(0,0,0);u.body.rotation.set(0,0,0);
   scene.add(allana);allana.visible=true;allana.scale.setScalar(1);mom.visible=false;
   if(G.props)G.props.forEach(p=>p.parent&&p.parent.remove(p));
-  G={step:'',props:[],stars:0,clean:true};setTask(0);hud();cam.position.set(X5,cam.aspect<1?5.6:3.8,cam.aspect<1?10.1:6.5);
+  G={step:'',props:[],stars:0,clean:true,path:null};setTask(0);hud();cam.position.set(X5,cam.aspect<1?5.6:3.8,cam.aspect<1?10.1:6.5);
 }
 function askItem(){
   const it=TASKS[G.task].items[G.i];G.clean=true;$('want').textContent=it[1];granStepTo('ask');sayId(it[3]);
 }
 function choose(self){
   if(G.step!=='choose')return;const T=TASKS[G.task],it=T.items[G.i],safe=it[2];flushVoice();
-  if(self===safe){if(G.clean)G.stars++;sayId(self?'av_eu':'tg_pede');if(!self)sayId('tg_claro');tada();granStepTo(self?'walk':'uncle');return}
+  if(self===safe){still();if(G.clean)G.stars++;sayId(self?'av_eu':'tg_pede');if(!self){sayId('tg_claro');sayId('tg_toca');G.jam=0;G.kid='go1'}tada();granStepTo(self?'walk':'uncle');return}
   G.clean=false;sayId(self?it[4]:'tg_voce');beep(260,.2,'triangle');granStepTo('ask');
 }
 $('self').onclick=()=>choose(true);$('help').onclick=()=>choose(false);
@@ -1846,7 +1855,30 @@ function nextItem(){
   if(++G.i<TASKS[G.task].items.length){askItem();return}
   granStepTo('done');sayId(TASKS[G.task].done);tada();
 }
+function follow(c,path,speed,dt){if(moveTo(c,path[0].x,path[0].z,speed,dt))path.shift();return!path.length}
 function gsnap(c){for(const a of c.userData.arms){a.rotation.x=0}}
+/* a Allana vai até o banco, toca e depois volta para o lugar dela */
+function kidJam(dt){
+  const go=(x,z,next)=>{if(moveTo(allana,x,z,2.8,dt))G.kid=next},u=allana.userData;
+  if(G.kid==='go1')go(UNCLE_HOME.x,UNCLE_HOME.z,'play');
+  else if(G.kid==='play'){
+    if(guitar.parent!==u.body){holdGuitar(allana);allana.rotation.y=.45}
+    unpose(allana);animate(allana,0,dt);const playing=!talking();if(playing){G.jam+=dt;music(dt,allana)}
+    /* sentada no banco, balançando as pernas no ritmo */
+    const t=beat*Math.PI/4;u.body.position.y=-.1;u.legs.forEach((l,i)=>{l.rotation.x=-1.45;l.rotation.z=(i?1:-1)*.1});u.knees.forEach((k,i)=>k.rotation.x=1.45+(playing?Math.sin(t*2+i*Math.PI)*.3:0));
+    u.head.rotation.z=playing?Math.sin(t)*.15:0;strum(playing,allana)}
+  else if(G.kid==='ret1'){u.body.position.y=0;u.legs.forEach(l=>l.rotation.z=0);go(SIDE_F.x+.3,SIDE_F.z+.2,'ret2')}
+  else if(G.kid==='ret2'){go(KID_HOME.x,KID_HOME.z,'');if(G.kid==='')allana.rotation.y=-.2}
+  else animate(allana,0,dt);
+}
+function dance(){
+  const u=allana.userData,t=beat*Math.PI/4,hop=Math.abs(Math.sin(t*2)),side=Math.sin(t);
+  u.body.position.set(side*.09,hop*.14,0);u.body.rotation.z=-side*.14;u.head.rotation.z=side*.2;allana.rotation.y=-.2+Math.sin(t/2)*.5;
+  u.arms.forEach((a,i)=>{const s=i?1:-1;a.rotation.set(-.35,0,s*(1.5+Math.sin(t*2+i*Math.PI)*.75));u.elbows[i].rotation.set(-.9,0,0)});
+  u.legs.forEach((l,i)=>l.rotation.x=Math.max(0,Math.sin(t+i*Math.PI))*-.45);u.knees.forEach((k,i)=>k.rotation.x=(1-hop)*.35+Math.max(0,Math.sin(t+i*Math.PI))*.7);
+}
+/* desfaz a dança antes de andar */
+function still(){const u=allana.userData;u.body.position.set(0,0,0);u.body.rotation.z=0;u.head.rotation.z=0}
 function granEnd(){
   granStepTo('end');sayId('gran_fim');
   panel(`<h1>🏡 Parabéns, ${me().replace(/[<>&]/g,'')}!</h1><p class="moral">Faca, fogo, vidro e ferramenta pesada:<br><b>peça ajuda a um adulto!</b></p><p class="stars">${'⭐'.repeat(Math.max(1,Math.ceil(G.stars/TASKS.length/2)))}</p><button class="go" id="again">Jogar de novo</button><button class="chip" id="home">Voltar ao menu</button>`);
@@ -1854,11 +1886,11 @@ function granEnd(){
 }
 function granStep(dt){
   G.t+=dt;const st=G.step,T=TASKS[G.task],m=G.props[G.i],it=T.items[G.i],p=allana.position;
-  const helping=st==='uncle'||st==='ucarry'||st==='uback';
+  const helping=['uncle','ucarry','listen','uback'].includes(st);
   /* a música para quando o tio levanta ou quando alguém fala */
   if(!helping){unpose();animate(uncle,0,dt);sit();const playing=!talking();if(playing)music(dt);groove(playing);strum(playing)}
   else{const u=uncle.userData;unpose();u.body.position.y=0}
-  if(st!=='walk'&&st!=='carry')animate(allana,0,dt);
+  if(helping)kidJam(dt);else if(st!=='walk'&&st!=='carry'&&st!=='placed'){animate(allana,0,dt);if(st!=='done'&&st!=='end'){if(!talking())dance();else allana.userData.head.rotation.z=0}}
   animate(granny,0,dt);animate(grandpa,0,dt);
   for(const c of[granny,grandpa])if(c!==T.who)c.userData.head.rotation.z=talking()?0:Math.sin(beat*Math.PI/4)*.12;else c.userData.head.rotation.z=0;
   halo.visible=(st==='ask'||st==='choose');
@@ -1867,12 +1899,19 @@ function granStep(dt){
     T.who.rotation.y=-.45}
   if(st==='intro'){if(!talking()&&G.t>1)askItem()}
   else if(st==='ask'){if(!talking()&&G.t>.4)granStepTo('choose')}
-  else if(st==='walk'){m.rotation.set(0,0,0);m.scale.setScalar(1.6);m.position.y=.8;if(moveTo(allana,p.x<m.position.x-.05||p.x>m.position.x+.05?m.position.x:p.x,-1.55,2.2,dt))granStepTo('carry')}
-  else if(st==='carry'){const [dx]=DROP[G.i],there=moveTo(allana,X5+dx*.8,-.75,1.8,dt);carried(allana,m,dt);if(there){gsnap(allana);allana.rotation.y=0;placeAt(m);granStepTo('placed')}}
-  else if(st==='uncle'){m.rotation.set(0,0,0);m.scale.setScalar(1.6);m.position.y=.8;uncle.userData.body.position.y=0;guitar.visible=false;uncle.userData.legs.forEach(l=>l.rotation.z=0);
+  else if(st==='walk'){m.rotation.set(0,0,0);m.scale.setScalar(1.6);m.position.y=.8;if(follow(allana,G.path||(G.path=[SIDE_F,SIDE_B,{x:m.position.x,z:-1.55}]),3.4,dt)){G.path=null;granStepTo('carry')}}
+  else if(st==='carry'){const [dx]=DROP[G.i],there=follow(allana,G.path||(G.path=[SIDE_B,SIDE_F,{x:X5+dx*.8,z:1.15}]),3,dt);carried(allana,m,dt);if(there){G.path=null;gsnap(allana);allana.rotation.y=Math.PI;placeAt(m);granStepTo('placed')}}
+  else if(st==='uncle'){m.rotation.set(0,0,0);m.scale.setScalar(1.6);m.position.y=.8;uncle.userData.body.position.y=0;if(guitar.parent===uncle.userData.body)holdGuitar('rest');uncle.userData.legs.forEach(l=>l.rotation.z=0);
     if(G.t>.3&&moveTo(uncle,m.position.x,-1.45,2.4,dt))granStepTo('ucarry')}
-  else if(st==='ucarry'){const [dx]=DROP[G.i],there=moveTo(uncle,X5+dx*.8-.25,-.75,1.8,dt);carried(uncle,m,dt);if(there){gsnap(uncle);placeAt(m);granStepTo('uback')}}
-  else if(st==='uback'){if(moveTo(uncle,UNCLE_HOME.x,UNCLE_HOME.z,2.4,dt)){uncle.rotation.y=.45;guitar.visible=true;nextItem()}}
+  else if(st==='ucarry'){const [dx]=DROP[G.i],there=moveTo(uncle,X5+dx*.8-.25,-.75,1.8,dt);carried(uncle,m,dt);if(there){gsnap(uncle);placeAt(m);granStepTo('listen')}}
+  else if(st==='listen'){
+    /* o tio volta para perto e bate palmas enquanto ela toca */
+    if(moveTo(uncle,LISTEN.x,LISTEN.z,2.2,dt)){uncle.rotation.y=-.6;const clap=Math.abs(Math.sin(beat*Math.PI/4));uncle.userData.arms.forEach((a,i)=>{a.rotation.set(-1.15,0,(i?-1:1)*(.15+clap*.3))});uncle.userData.elbows.forEach(e=>e.rotation.x=-.8);uncle.userData.head.rotation.z=Math.sin(beat*Math.PI/4)*.14}
+    if(G.kid==='play'&&G.jam>4&&!talking()){sayId('tg_bravo');tada();holdGuitar('rest');unpose(allana);G.kid='ret1';granStepTo('uback')}}
+  else if(st==='uback'){
+    const there=G.kid===''&&moveTo(uncle,UNCLE_HOME.x,UNCLE_HOME.z,2.4,dt);
+    if(G.kid!=='')animate(uncle,0,dt);
+    if(there&&!talking()){uncle.rotation.y=.45;holdGuitar(uncle);nextItem()}}
   else if(st==='placed'){moveTo(allana,KID_HOME.x,KID_HOME.z,2.4,dt)&&!talking()&&G.t>.6&&(allana.rotation.y=0,nextItem())}
   else if(st==='done'){const j=Math.abs(Math.sin(clock*7));allana.userData.body.position.y=j*.22;allana.userData.arms.forEach((a,i)=>a.rotation.z=(i?1:-1)*(2.2+j*.4));T.who.rotation.y=-.45;
     if(!talking()&&G.t>1.5){allana.userData.body.position.y=0;if(G.task+1<TASKS.length)setTask(G.task+1);else granEnd()}}
@@ -2027,5 +2066,5 @@ try{const d=JSON.parse(localStorage.getItem('looks'));if(d)loadLooks(d)}catch(e)
 
 let last=performance.now();
 R.setAnimationLoop(t=>{const dt=Math.min(.05,(t-last)/1000);last=t;step(dt);R.render(scene,cam)});
-window.__t={choose,get gran(){const it=G.task!==undefined&&TASKS[G.task].items[G.i];return{step:G.step,task:G.task,i:G.i,safe:it?it[2]:null,stars:G.stars}},look,get editing(){return editing},cast:()=>CAST.map(c=>c.id),dash,get run(){return{step:R6.step,race:R6.race,x:+(allana.position.x-X4).toFixed(1),dog:R6.dog?+(R6.dog.g.position.x-X4).toFixed(1):0,won:R6.won}},get van(){const g=vanTargets()[V.leg];return{step:V.step,leg:V.leg,missed:V.missed,dx:g?+(g.x-van.position.x).toFixed(2):0}},girls:()=>girls.map(g=>({x:g.c.position.x,z:g.c.position.z,friend:g.friend})),get pos(){return{x:allana.position.x,z:allana.position.z,tx:teacher.position.x,tz:teacher.position.z,stun:Y.stun}},get yard(){return{hit:!!Y.hit,step:Y.step,hits:Y.hits,monsters:girls.filter(g=>g.monster).length}},get cls(){return{grump:grump.visible?+grump.scale.x.toFixed(2):0,party:!!C.party,state,open:C.open,i:C.i,stars:C.stars,useButtons}},get school(){return{state,lives,x:allana.position.x,z:allana.position.z}},get busy(){return !!cast||shots.length>0},attack,near:()=>{monster.position.set(allana.position.x+1.4,0,allana.position.z+.3)},step,render:()=>R.render(scene,cam),stop:()=>R.setAnimationLoop(null),get s(){return{state,q,bag,hits,monsterOn,x:allana.position.x,z:allana.position.z}},go:(x,z)=>target=new THREE.Vector3(x,0,z),throwToy,give:n=>{bag=n;hud()}};
+window.__t={choose,get gran(){const it=G.task!==undefined&&TASKS[G.task].items[G.i];return{step:G.step,kid:G.kid,jam:+(G.jam||0).toFixed(1),holder:guitar.parent===uncle.userData.body?'tio':guitar.parent===allana.userData.body?'allana':'banco',task:G.task,i:G.i,safe:it?it[2]:null,stars:G.stars}},look,get editing(){return editing},cast:()=>CAST.map(c=>c.id),dash,get run(){return{step:R6.step,race:R6.race,x:+(allana.position.x-X4).toFixed(1),dog:R6.dog?+(R6.dog.g.position.x-X4).toFixed(1):0,won:R6.won}},get van(){const g=vanTargets()[V.leg];return{step:V.step,leg:V.leg,missed:V.missed,dx:g?+(g.x-van.position.x).toFixed(2):0}},girls:()=>girls.map(g=>({x:g.c.position.x,z:g.c.position.z,friend:g.friend})),get pos(){return{x:allana.position.x,z:allana.position.z,tx:teacher.position.x,tz:teacher.position.z,stun:Y.stun}},get yard(){return{hit:!!Y.hit,step:Y.step,hits:Y.hits,monsters:girls.filter(g=>g.monster).length}},get cls(){return{grump:grump.visible?+grump.scale.x.toFixed(2):0,party:!!C.party,state,open:C.open,i:C.i,stars:C.stars,useButtons}},get school(){return{state,lives,x:allana.position.x,z:allana.position.z}},get busy(){return !!cast||shots.length>0},attack,near:()=>{monster.position.set(allana.position.x+1.4,0,allana.position.z+.3)},step,render:()=>R.render(scene,cam),stop:()=>R.setAnimationLoop(null),get s(){return{state,q,bag,hits,monsterOn,x:allana.position.x,z:allana.position.z}},go:(x,z)=>target=new THREE.Vector3(x,0,z),throwToy,give:n=>{bag=n;hud()}};
 </script></body></html>

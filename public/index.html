@@ -60,6 +60,11 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 body.racing #talk{top:calc(56px + env(safe-area-inset-top))!important}
 #count{display:none;position:fixed;left:0;right:0;top:36%;text-align:center;font-size:110px;font-weight:bold;color:#fff;text-shadow:0 5px 0 #3b2a63,0 0 20px #3b2a63;pointer-events:none}
 @media(orientation:landscape) and (max-height:500px){#dash{left:auto;right:20px;margin:0;width:116px;height:116px;font-size:56px}#meter{left:auto;right:6px;transform:none;bottom:150px}#count{top:24%}}
+#want{display:none;position:fixed;left:8px;top:calc(8px + env(safe-area-inset-top));background:#fffd;border-radius:30px;padding:6px 16px;font-size:22px;font-weight:bold}
+#choose{display:none;position:fixed;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));justify-content:center;gap:22px}
+#choose button{width:136px;height:136px;border-radius:34px;border:6px solid #fff;font-size:58px;box-shadow:0 7px 0 #0004;color:#fff}#choose small{display:block;font-size:15px;font-weight:bold}
+#self{background:#2fa85a}#help{background:#8e5fe0}#choose button:active{transform:translateY(4px)}
+@media(orientation:landscape) and (max-height:500px){#choose{justify-content:space-between;padding:0 18px;pointer-events:none}#choose button{pointer-events:auto;width:112px;height:112px;font-size:46px}#choose small{font-size:13px}}
 body.chase #hp{bottom:auto;top:calc(8px + env(safe-area-inset-top));font-size:20px}
 .wait{opacity:.45}#panel .hint{font-weight:bold;text-shadow:0 1px 4px #000a;font-size:18px}
 #senhabox{display:none}#senha{font:inherit;padding:7px 10px;border:2px solid #ddd3f5;border-radius:10px;width:170px;user-select:text;-webkit-user-select:text}
@@ -76,7 +81,7 @@ body.chase #hp{bottom:auto;top:calc(8px + env(safe-area-inset-top));font-size:20
 .big:disabled{background:#8be08f}
 </style></head><body>
 <div id="menu"><h1>✨ O Dia da Allana</h1>
-<div class="row"><b>Fase</b><button class="chip on" data-phase="1">🏠 1. Acordar</button><button class="chip" data-phase="2">🏫 2. Escolinha</button><button class="chip" data-phase="3">🙏 3. Boas maneiras</button><button class="chip" data-phase="4">🛝 4. Recreio</button><button class="chip" data-phase="5">🚐 5. Volta de van</button><button class="chip" data-phase="6">👟 6. Corrida</button></div>
+<div class="row"><b>Fase</b><button class="chip on" data-phase="1">🏠 1. Acordar</button><button class="chip" data-phase="2">🏫 2. Escolinha</button><button class="chip" data-phase="3">🙏 3. Boas maneiras</button><button class="chip" data-phase="4">🛝 4. Recreio</button><button class="chip" data-phase="5">🚐 5. Volta de van</button><button class="chip" data-phase="6">👟 6. Corrida</button><button class="chip" data-phase="7">👵 7. Casa da vovó</button></div>
 <p id="micnote">A fase 3 usa o microfone. Para entender a fala, o navegador pode enviá-la ao Google ou à Apple. Dá para jogar só com os botões.</p>
 <div class="row"><b>Nome</b><input id="name" maxlength="14"></div>
 <div class="row"><b>Visual</b><button class="chip" id="opene">🎨 Editar personagens</button></div>
@@ -90,7 +95,7 @@ body.chase #hp{bottom:auto;top:calc(8px + env(safe-area-inset-top));font-size:20
 <div id="voices"><div class="vhead"><h2>🎙️ Vozes</h2><button class="chip on" id="closev">✔ Pronto</button></div>
 <p>Toque em Gravar e fale, ou envie um áudio pronto. Onde não houver áudio, o jogo usa a voz do aparelho.</p><p id="vwhere"></p><div id="senhabox">🔒 Senha para gravar <input type="password" id="senha" autocomplete="current-password"></div><p id="vmsg"></p><div id="vlist"></div></div>
 <div id="ui"><div id="top"><div class="pill" id="tasks"></div><button class="pill" id="mute" aria-label="Som">🔊</button></div>
-<div id="talk"></div><div id="hp"></div><div id="track"><b>🏁</b><span id="me">👧</span><span id="pup">🐶</span></div><div id="meter"><i></i></div><button id="dash" aria-label="Correr">👟</button><div id="count"></div><div id="nexthouse">🏠<i></i></div><button id="brake" aria-label="Parar a van">✋<small>PARAR</small></button><div id="acts"><button class="act" id="act-teacher">👩‍🏫<small>Chamar a professora</small></button><button class="act" id="act-love">💖<small>Poder do amor</small></button><button class="act" id="act-fight">😠<small>Entrar na confusão</small></button></div><button id="calm" aria-label="Respirar fundo">🫧</button><button id="sword" aria-label="Espada">🗡️</button><button id="throw" aria-label="Jogar brinquedo">🧸<span id="bag">0</span></button></div>
+<div id="talk"></div><div id="hp"></div><div id="track"><b>🏁</b><span id="me">👧</span><span id="pup">🐶</span></div><div id="meter"><i></i></div><button id="dash" aria-label="Correr">👟</button><div id="count"></div><div id="want"></div><div id="choose"><button id="self">✋<small>Eu pego!</small></button><button id="help">🙋<small>Tio, me ajuda!</small></button></div><div id="nexthouse">🏠<i></i></div><button id="brake" aria-label="Parar a van">✋<small>PARAR</small></button><div id="acts"><button class="act" id="act-teacher">👩‍🏫<small>Chamar a professora</small></button><button class="act" id="act-love">💖<small>Poder do amor</small></button><button class="act" id="act-fight">😠<small>Entrar na confusão</small></button></div><button id="calm" aria-label="Respirar fundo">🫧</button><button id="sword" aria-label="Espada">🗡️</button><button id="throw" aria-label="Jogar brinquedo">🧸<span id="bag">0</span></button></div>
 <div id="panel"></div>
 <script>/**
  * @license
@@ -197,7 +202,7 @@ for(const [x,z] of[[11.55,-1.4],[-11.55,-3.5],[3.55,2.9]]){cyl(.2,.15,.34,mat(0x
 const door=group(11.85,2);box(.12,2.1,1.3,wood('#4ba265',3),0,1.05,0,door);ball(.08,gold,-.11,1.05,.42,door);
 
 /* ---------- personagens ---------- */
-const cfg={name:'Allana',skin:'#c98d62',hair:'#3b2214',style:'chiquinhas',eyes:'#3a2412',pj:'#8e7dff',bottom:null,dots:true,beard:'nada',mustache:'nada',glasses:'nada',hat:'nada',earrings:'nada',accColor:'#ff4fa0',photo:null};
+const cfg={name:'Allana',skin:'#c98d62',hair:'#3b2214',style:'chiquinhas',eyes:'#3a2412',pj:'#8e7dff',bottom:null,dots:true,beard:'nada',mustache:'nada',glasses:'nada',hat:'nada',earrings:'nada',accColor:'#ff4fa0',build:'normal',photo:null};
 function mix(a,b,t){return '#'+new THREE.Color(a).lerp(new THREE.Color(b),t).getHexString()}
 /* cabelo: muitos cachinhos/mechas instanciados */
 function locks(n,place,r,color,head){const m=new THREE.InstancedMesh(new THREE.TorusGeometry(r,r*.42,6,10,4.6),own(color,.6),n),o=new THREE.Object3D();
@@ -210,7 +215,7 @@ function person(o){
   const hipY=A?.82:.62,legL=hipY-.1;
   const legs=[-.13,.13].map(x=>{const l=group(x,0,body);l.position.y=hipY;const half=legL/2;cap(A?.095:.1,half*.85,pants,0,-half*.5,0,l);const kn=group(0,0,l);kn.position.y=-half;cap(A?.085:.092,half*.85,pants,0,-half*.5,0,kn);l.userData.knee=kn;box(.19,.13,.32,mat(A?0x8a4b3a:0xf5f2ee,.45),0,-hipY+.08+half,.06,kn,.065);box(.2,.04,.33,mat(A?0x4a2a20:0xff6fae,.6),0,-hipY+.025+half,.06,kn,.02);return l});
   const torsoH=A?.66:.5,ty=hipY-.08;
-  lathe([[0,0],[A?.21:.23,.01],[A?.25:.26,.07],[A?.19:.225,torsoH*.5],[A?.24:.23,torsoH*.82],[.17,torsoH],[.07,torsoH+.05],[0,torsoH+.05]],clothes,0,ty,0,body).scale.z=.75;
+  const torso=lathe([[0,0],[A?.21:.23,.01],[A?.25:.26,.07],[A?.19:.225,torsoH*.5],[A?.24:.23,torsoH*.82],[.17,torsoH],[.07,torsoH+.05],[0,torsoH+.05]],clothes,0,ty,0,body);
   const shY=ty+torsoH*.88,armL=A?.3:.22;
   const arms=[-1,1].map(s=>{const a=group(s*(A?.27:.25),0,body);a.position.y=shY;ball(.095,clothes,0,0,0,a);
     cap(.075,armL*.7,clothes,0,-armL*.5,0,a);const fore=group(0,0,a);fore.position.y=-armL;fore.rotation.x=-.18;cap(.058,armL*.75,skin,0,-armL*.45,0,fore);
@@ -251,7 +256,9 @@ function person(o){
   faceItems(o,hairM,head);
   }};
   draw(o);
-  const dress=n=>{skin.color.set(n.skin);clothes.color.set(n.top);pants.color.set(n.bottom);
+  const fit=b=>{const w=b==='gordo'?1.75:b==='magro'?.86:1;torso.scale.set(w,1,.75*w*(b==='gordo'?1.12:1));arms.forEach((a,i)=>a.position.x=(i?1:-1)*(A?.27:.25)*(1+(w-1)*.85));legs.forEach((l,i)=>l.position.x=(i?.13:-.13)*(1+(w-1)*.6))};
+  fit(o.build);
+  const dress=n=>{fit(n.build);skin.color.set(n.skin);clothes.color.set(n.top);pants.color.set(n.bottom);
     const map=fabric('#ffffff',n.dots?'#c9c9c9':null,2,2).map;clothes.map=map;clothes.needsUpdate=true;
     L.traverse(m=>{if(m.geometry)m.geometry.dispose()});L.clear();eyes.length=0;draw(n)};
   g.userData={body,legs,arms,head,clothes,pants,eyes,dress,knees:legs.map(l=>l.userData.knee),elbows:arms.map(a=>a.userData.fore),hands:arms.map(a=>a.userData.hand),seed:A?1.7:0};scene.add(g);return g;
@@ -295,7 +302,7 @@ function hat(kind,color,w){
   if(kind==='coroa'){const g=group(0,0,w);g.position.set(0,.4,0);mesh(new THREE.CylinderGeometry(.24,.22,.13,32,1,true),own(color,.3,{metalness:.5,side:THREE.DoubleSide}),0,.04,0,g);for(let i=0;i<7;i++){const a=i*.898;mesh(new THREE.ConeGeometry(.055,.15,10),c,Math.sin(a)*.225,.17,Math.cos(a)*.225,g);ball(.028,gold,Math.sin(a)*.235,.05,Math.cos(a)*.235,g)}}
 }
 let allana;
-function buildAllana(){const o={skin:cfg.skin,hair:cfg.hair,style:cfg.style,eyes:cfg.eyes,top:cfg.pj,bottom:cfg.bottom||cfg.pj,photo:cfg.photo,dots:cfg.dots,beard:cfg.beard,mustache:cfg.mustache,glasses:cfg.glasses,hat:cfg.hat,earrings:cfg.earrings,accColor:cfg.accColor};
+function buildAllana(){const o={skin:cfg.skin,hair:cfg.hair,style:cfg.style,eyes:cfg.eyes,top:cfg.pj,bottom:cfg.bottom||cfg.pj,photo:cfg.photo,dots:cfg.dots,beard:cfg.beard,mustache:cfg.mustache,glasses:cfg.glasses,hat:cfg.hat,earrings:cfg.earrings,accColor:cfg.accColor,build:cfg.build};
   if(allana)allana.userData.dress(o);else allana=person(o)}
 buildAllana();
 function giveSword(){hasSword=true;sword=makeSword();sword.position.set(0,-.02,.02);sword.rotation.x=1.15;allana.userData.hands[0].add(sword)}
@@ -519,7 +526,36 @@ const LINES=[
  ['run_ganhou','Narração','Você ganhou! Que corrida!'],
  ['run_quase','Narração','Quase! Dessa vez o cachorrinho chegou primeiro. Vamos de novo?'],
  ['run_parabens','Allana','Parabéns! Você corre muito!'],
- ['run_fim','Narração','Que dia divertido, {nome}! Você, o Tói e a Maria são grandes amigos.']];
+ ['run_fim','Narração','Que dia divertido, {nome}! Você, o Tói e a Maria são grandes amigos.'],
+ ['vo_oi','Vovó','Minha netinha, que saudade! Você me ajuda a arrumar a mesa do jantar?'],
+ ['vo_regra','Vovó','Pegue o que é seguro. Se for perigoso, peça ajuda ao tio.'],
+ ['vo_guardanapo','Vovó','Precisamos do guardanapo.'],
+ ['vo_faca','Vovó','Agora, a faca de cortar o bolo.'],
+ ['vo_colher','Vovó','Falta a colher.'],
+ ['vo_panela','Vovó','A panela da sopa está no fogo.'],
+ ['vo_prato','Vovó','Agora o seu pratinho.'],
+ ['vo_jarra','Vovó','Por último, a jarra de suco, que é de vidro.'],
+ ['vo_pronta','Vovó','Que mesa linda! Muito obrigada, minha querida!'],
+ ['av_oi','Vovô','{nome}, me ajuda no conserto? Vou precisar de umas coisas.'],
+ ['av_pincel','Vovô','Preciso do pincel.'],
+ ['av_martelo','Vovô','Agora, o martelo.'],
+ ['av_pano','Vovô','Me alcança o pano?'],
+ ['av_serrote','Vovô','Preciso do serrote.'],
+ ['av_fita','Vovô','Falta a fita métrica.'],
+ ['av_furadeira','Vovô','Por último, a furadeira.'],
+ ['av_pronto','Vovô','Consertado! Você é a melhor ajudante do mundo!'],
+ ['tg_oi','Tio Gordo','Se precisar, me chame! Eu paro a música e ajudo.'],
+ ['tg_pede','Allana','Tio, me ajuda, por favor?'],
+ ['tg_claro','Tio Gordo','Claro! Deixa que eu pego, com cuidado.'],
+ ['tg_voce','Tio Gordo','Esse você consegue! Pode pegar, é seguro.'],
+ ['tg_faca','Tio Gordo','Opa, espere! Faca corta. Me peça ajuda.'],
+ ['tg_panela','Tio Gordo','Cuidado! A panela está quente e queima. Me peça ajuda.'],
+ ['tg_jarra','Tio Gordo','Calma! Vidro pesado pode cair e quebrar. Me peça ajuda.'],
+ ['tg_martelo','Tio Gordo','Opa! Martelo é pesado e machuca. Me peça ajuda.'],
+ ['tg_serrote','Tio Gordo','Pare aí! Serrote tem dentes que cortam. Me peça ajuda.'],
+ ['tg_furadeira','Tio Gordo','Não mexa! Furadeira é só para adulto. Me peça ajuda.'],
+ ['av_eu','Allana','Eu pego!'],
+ ['gran_fim','Narração','Parabéns, {nome}! Você ajudou muito e soube pedir ajuda.']];
 let AC,muted=false;
 function beep(f,d=.15,type='sine',when=0){if(!AC||muted)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(cur?.05:.14,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}
 const tada=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.25,'triangle',i*.12));
@@ -527,7 +563,7 @@ function audioOn(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext
 const custom={};
 const fmt=t=>t.split('{nome}').join(cfg.name.trim()||'Allana');
 let vq=[],cur=null;
-const PITCH={'Mamãe':1.1,'Fada Luz':1.55,'Professora':.95,'Coleguinha':1.45,'Allana':1.6,'Narração':1.1,'Monstrinho':.55,'Tio da van':.75};
+const PITCH={'Mamãe':1.1,'Fada Luz':1.55,'Professora':.95,'Coleguinha':1.45,'Allana':1.6,'Narração':1.1,'Monstrinho':.55,'Tio da van':.75,'Tio Gordo':.65,'Vovó':1.05,'Vovô':.7};
 function bestVoice(){const v=window.speechSynthesis?speechSynthesis.getVoices().filter(x=>/pt[-_]BR/i.test(x.lang)):[];return v.find(x=>/natural|neural|enhanced|premium|google|luciana|francisca/i.test(x.name))||v[0]}
 function stopCur(){if(!cur)return;try{cur.src&&cur.src.stop()}catch(e){}cur=null;try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 function flushVoice(){vq=[];stopCur()}
@@ -675,6 +711,7 @@ const QUESTS=[
 let phase=1,startPhase=1,swing=-1,swingHit=false,cheer=0,shake=0,sword,hasSword=false,state='menu',q=0,hits=0,target=null,sleepy=0,invul=0,clock=0,monsterOn=false;
 const me=()=>cfg.name.trim()||'Allana';
 function hud(){
+  if(phase===7){$('tasks').style.visibility='hidden';$('hp').textContent='';return}
   if(phase===6){$('tasks').style.visibility='hidden';$('hp').textContent='';return}
   if(phase===5){$('tasks').style.visibility='hidden';$('hp').textContent='';return}
   if(phase===4){$('tasks').style.visibility='hidden';$('hp').textContent=state==='yard'&&Y.step==='chase'?'💖'.repeat(Y.hits):'';return}
@@ -784,7 +821,7 @@ function swordStep(dt){
 }
 function play(){
   audioOn();flushVoice();
-  $('menu').style.display='none';$('ui').style.display='block';mom.visible=true;if(startPhase===6){startRun();return}if(startPhase===5){startVan();return}if(startPhase===4){startYard();return}if(startPhase===3){startClass();return}if(startPhase===2){giveSword();startSchool();return}state='wake';
+  $('menu').style.display='none';$('ui').style.display='block';mom.visible=true;if(startPhase===7){startGran();return}if(startPhase===6){startRun();return}if(startPhase===5){startVan();return}if(startPhase===4){startYard();return}if(startPhase===3){startClass();return}if(startPhase===2){giveSword();startSchool();return}state='wake';
   allana.position.set(-2.6,.95,-1.6);allana.rotation.set(-Math.PI/2,0,0);mom.position.set(-.7,0,-1.8);mom.rotation.y=-1.3;
   say(`Bom dia, ${me()}! Acorda, filha, hoje tem escolinha!`);
   panel(`<button class="go wake">⏰ Acordar</button>`);$('panel').classList.add('low');hud();
@@ -851,6 +888,7 @@ function step(dt){
   if(phase===4)yardStep(dt);
   if(phase===5)vanStep(dt);
   if(phase===6)runStep(dt);
+  if(phase===7&&state!=='menu')granStep(dt);
   if(state==='play'){
     move(dt);swordStep(dt);sleepy-=dt;invul-=dt;
     if(monsterOn){
@@ -878,6 +916,7 @@ function step(dt){
   if(phase===6&&state!=='menu'){
     if(R6.step==='gift'||R6.step==='shoes'){cx=X4;cz=.2;h=tall?3.6:2.8;back=tall?7.6:5.2;ly=tall?.4:.6}
     else{const gap=R6.dog?Math.max(-1.2,Math.min(1.2,R6.dog.g.position.x-p.x)):0;cx=p.x+gap*.5+(tall?0:1.2);cz=0;h=tall?5.2:3.6;back=tall?10.5:7.5;ly=tall?.3:.8}}
+  if(phase===7&&state!=='menu'){cx=X5;cz=-.5;h=tall?6.4:3.7;back=tall?10.2:5.9;ly=tall?.35:.9}
   if(editing){const t=studioView();cx=t.cx;cz=t.cz;h=t.h;back=t.back;ly=t.ly;studioStep(dt)}
   sun.position.set(cx+6,9,cz+7);sun.target.position.set(cx,0,cz);
   if(phase===2&&state==='sangry'&&!cloud&&sc<2.2){cx=p.x;cz=p.z;h=2.4;back=tall?4.6:3.6;ly=1.35}
@@ -1609,8 +1648,8 @@ function result(){
   if(R6.race===0){ready(1);return}
   R6.step='end';sayId('run_fim');
   toi.g.position.set(allana.position.x-1,0,.2);toi.g.rotation.y=-.5;maria.g.position.set(allana.position.x+1.1,0,0);maria.g.rotation.y=Math.PI+.5;toi.g.visible=maria.g.visible=true;allana.rotation.y=0;
-  panel(`<h1>🏆 Parabéns, ${me().replace(/[<>&]/g,'')}!</h1><p>Você correu com o Tói e com a Maria!</p><p class="stars">👟🐶🐩</p><button class="go" id="again">Correr de novo</button><button class="chip" id="home">Voltar ao menu</button>`);
-  $('again').onclick=()=>ready(0);$('home').onclick=()=>location.reload();
+  panel(`<h1>🏆 Parabéns, ${me().replace(/[<>&]/g,'')}!</h1><p>Você correu com o Tói e com a Maria!</p><p class="stars">👟🐶🐩</p><button class="go" id="togran">Ir para a casa da vovó ▶</button><button class="chip" id="again">Correr de novo</button><button class="chip" id="home">Voltar ao menu</button>`);
+  $('again').onclick=()=>ready(0);$('togran').onclick=startGran;$('home').onclick=()=>location.reload();
 }
 function runStep(dt){
   R6.t+=dt;const st=R6.step,p=allana.position,d=R6.dog;
@@ -1654,6 +1693,145 @@ function runStep(dt){
   if(R6.race===1){dogStep(toi,0,dt,true)}
 }
 
+/* ================= FASE 7: casa da vovó e do vovô ================= */
+const X5=600,gran=group(0,0);gran.visible=false;
+const kitchen=group(0,0,gran),shop=group(0,0,gran);
+(function buildGran(){
+  const g=gran;
+  box(12,.2,18,wood('#c2925f',8),X5,-.1,4,g,.02);
+  box(12,3.4,.2,plaster('#ffe3b0','#ffeccb'),X5,1.7,-3.4,kitchen);box(12,3.4,.2,plaster('#bfd8b4','#cbe2c1'),X5,1.7,-3.4,shop);
+  for(const x of[-3.1,3.1]){box(1.3,1.1,.08,white,X5+x,2.2,-3.28,g);mesh(new THREE.PlaneGeometry(1.12,.92),sky,X5+x,2.2,-3.23,g)}
+  /* cozinha: bancada, fogão e mesa */
+  box(3.9,.72,.75,mat(0x5c8f86,.5),X5,.36,-2.3,kitchen);box(4,.08,.85,white,X5,.76,-2.3,kitchen);
+  for(const x of[-1.4,0,1.4]){box(1.2,.55,.04,mat(0x6ea79d,.5),X5+x,.36,-1.91,kitchen);ball(.035,gold,X5+x,.55,-1.87,kitchen)}
+  cyl(.3,.3,.02,mat(0x2b2f38,.6),X5+.3,.805,-2.15,kitchen);
+  for(let i=0;i<8;i++){const a=i*.785,f=mesh(new THREE.ConeGeometry(.045,.13,8),glow(i%2?0xff8a2a:0xffd23a,.9),X5+.3+Math.cos(a)*.3,.87,-2.15+Math.sin(a)*.2,kitchen);f.castShadow=false}
+  box(1.9,.09,1.15,lightWood,X5,.62,.15,kitchen);for(const x of[-.82,.82])for(const z of[-.42,.42])cyl(.055,.055,.6,darkWood,X5+x,.3,.15+z,kitchen);
+  box(1.95,.02,.55,fabric('#e8775c','#fff1e8',4,2),X5,.672,.15,kitchen,.008);
+  /* oficina: bancada e quadro de ferramentas */
+  box(3.9,.1,.85,darkWood,X5,.75,-2.3,shop);for(const x of[-1.8,1.8])box(.14,.72,.6,darkWood,X5+x,.36,-2.3,shop);
+  box(3.4,1.3,.08,wood('#c08a58',6),X5,1.9,-3.26,shop);for(let i=0;i<14;i++)ball(.03,chrome,X5-1.5+(i%7)*.5,1.55+Math.floor(i/7)*.7,-3.2,shop);
+  box(1.5,.5,.8,lightWood,X5,.25,.15,shop);box(1.3,.12,.55,wood('#8a5a36',3),X5,.56,.15,shop);
+  cyl(.34,.34,.06,darkWood,X5-1.6,.42,.3,g);for(const a of[0,2.1,4.2])cyl(.035,.035,.42,darkWood,X5-1.6+Math.cos(a)*.22,.21,.3+Math.sin(a)*.22,g);
+})();
+const granny=person({adult:true,skin:'#c98d62',hair:'#dcdcdc',style:'coque',eyes:'#2a1a10',top:'#c7548a',bottom:'#5b4a8a'}),
+  grandpa=person({adult:true,skin:'#b97c52',hair:'#cfcfcf',style:'curto',eyes:'#2a1a10',top:'#4a7a5a',bottom:'#4a4038'}),
+  uncle=person({adult:true,skin:'#c98d62',hair:'#1a120c',style:'curto',eyes:'#2a1a10',top:'#e8a13a',bottom:'#35507a',build:'gordo'});
+for(const c of[granny,grandpa,uncle]){scene.remove(c);gran.add(c)}
+granny.scale.setScalar(1.08);grandpa.scale.setScalar(1.12);uncle.scale.setScalar(1.12);
+/* violão */
+const guitarWood=own('#c8843c',.4),guitar=group(0,0,uncle.userData.body);
+(function(){const g=guitar,d=mat(0x3a2415,.6);
+  const b1=cyl(.21,.21,.11,guitarWood,-.1,0,0,g);b1.rotation.x=Math.PI/2;const b2=cyl(.16,.16,.11,guitarWood,.14,0,0,g);b2.rotation.x=Math.PI/2;
+  mesh(new THREE.CircleGeometry(.065,24),d,.01,0,.062,g);box(.05,.13,.02,d,-.17,0,.062,g,.008);
+  box(.5,.06,.05,d,.47,0,.02,g,.012);box(.13,.11,.05,guitarWood,.78,0,.02,g,.02);for(const y of[-.018,.018])box(.9,.006,.006,chrome,.27,y,.075,g,.002);
+  g.position.set(.03,.98,.43);g.rotation.z=.32})();
+function strum(playing){
+  const u=uncle.userData,a=u.arms,e=u.elbows,w=playing?Math.sin(clock*11)*.14:0;
+  a[0].rotation.set(-.55,0,-.05);e[0].rotation.x=-1.15+w;a[1].rotation.set(-.35,0,.75);e[1].rotation.x=-.95;
+}
+function sit(){const u=uncle.userData;u.body.position.y=-.3;u.legs.forEach((l,i)=>{l.rotation.x=-1.5;l.rotation.z=(i?1:-1)*.12});u.knees.forEach(k=>k.rotation.x=1.5)}
+
+/* os objetos: tipo, se é seguro, fala de quem pede e, se for perigoso, o aviso do tio */
+const STEEL=own('#c7d0da',.25,{metalness:.7}),glass=own('#cfeaf5',.05,{transparent:true,opacity:.45});
+function prop(kind){
+  const g=new THREE.Group(),m=(c,r)=>mat(c,r);
+  if(kind==='guardanapo'){for(let i=0;i<3;i++)box(.3,.03,.3,fabric('#ff6fae','#ffd1e3'),0,.02+i*.032,0,g,.01).rotation.y=i*.12}
+  if(kind==='faca'){box(.34,.02,.09,STEEL,.1,.03,0,g,.008);box(.2,.05,.07,m(0x222222,.5),-.17,.035,0,g,.02)}
+  if(kind==='colher'){box(.3,.025,.045,STEEL,-.06,.025,0,g,.01);egg(.08,1.25,.3,.9,STEEL,.15,.03,0,g)}
+  if(kind==='panela'){cyl(.24,.22,.24,m(0xd9342b,.35),0,.13,0,g);cyl(.25,.25,.03,m(0xd9342b,.35),0,.27,0,g);ball(.04,m(0x222222,.5),0,.31,0,g);for(const s of[-1,1])box(.1,.04,.08,m(0x222222,.5),s*.28,.19,0,g,.015)}
+  if(kind==='prato'){cyl(.23,.18,.05,m(0x35c7b5,.4),0,.03,0,g);cyl(.15,.15,.012,m(0xd9fff8,.4),0,.058,0,g)}
+  if(kind==='jarra'){cyl(.11,.12,.26,m(0xff9d2e,.4),0,.14,0,g);cyl(.14,.14,.36,glass,0,.19,0,g);mesh(new THREE.TorusGeometry(.1,.022,8,20,Math.PI),glass,.14,.2,0,g).rotation.z=-Math.PI/2}
+  if(kind==='pincel'){box(.3,.04,.05,m(0xffd93d,.4),-.1,.03,0,g,.018);box(.07,.05,.1,STEEL,.08,.03,0,g,.01);box(.12,.045,.11,m(0x6b422a,.9),.17,.03,0,g,.02)}
+  if(kind==='martelo'){box(.4,.05,.06,m(0xc08a58,.6),-.05,.04,0,g,.02);box(.1,.11,.26,m(0x4a4f58,.3),.18,.06,0,g,.03)}
+  if(kind==='pano'){box(.34,.05,.3,fabric('#4aa3df','#dff2ff'),0,.03,0,g,.02).rotation.y=.3;box(.2,.04,.16,fabric('#4aa3df'),.06,.07,.02,g,.015).rotation.y=-.4}
+  if(kind==='serrote'){const sh=new THREE.Shape();sh.moveTo(-.1,.07);sh.lineTo(.32,.02);sh.lineTo(.32,-.04);for(let i=0;i<8;i++){sh.lineTo(.295-i*.052,-.11);sh.lineTo(.27-i*.052,-.055)}sh.lineTo(-.1,-.08);
+    const b=mesh(new THREE.ExtrudeGeometry(sh,{depth:.015,bevelEnabled:false}),STEEL,0,.13,0,g);b.rotation.x=-.25;box(.17,.2,.07,m(0xe2503a,.5),-.18,.12,0,g,.04)}
+  if(kind==='fita'){box(.22,.2,.09,m(0xffd93d,.35),0,.11,0,g,.05);const c=cyl(.055,.055,.02,m(0x222222,.5),0,.11,.05,g);c.rotation.x=Math.PI/2;box(.16,.03,.05,STEEL,.18,.03,0,g,.006)}
+  if(kind==='furadeira'){box(.28,.14,.13,m(0x2f8f6a,.4),0,.24,0,g,.05);box(.09,.2,.09,m(0x222222,.5),-.04,.1,0,g,.03);box(.14,.07,.12,m(0x222222,.5),-.04,.02,0,g,.02);const c=cyl(.035,.045,.1,STEEL,.19,.24,0,g);c.rotation.z=Math.PI/2;const d=cyl(.012,.012,.14,STEEL,.3,.24,0,g);d.rotation.z=Math.PI/2}
+  g.scale.setScalar(1.3);return g;
+}
+const TASKS=[
+ {who:granny,room:kitchen,intro:['vo_oi','vo_regra','tg_oi'],done:'vo_pronta',items:[['guardanapo','🧻 Guardanapo',true,'vo_guardanapo'],['faca','🔪 Faca',false,'vo_faca','tg_faca'],['colher','🥄 Colher',true,'vo_colher'],['panela','🍲 Panela quente',false,'vo_panela','tg_panela'],['prato','🍽️ Pratinho',true,'vo_prato'],['jarra','🫙 Jarra de vidro',false,'vo_jarra','tg_jarra']]},
+ {who:grandpa,room:shop,intro:['av_oi'],done:'av_pronto',items:[['pincel','🖌️ Pincel',true,'av_pincel'],['martelo','🔨 Martelo',false,'av_martelo','tg_martelo'],['pano','🧽 Pano',true,'av_pano'],['serrote','🪚 Serrote',false,'av_serrote','tg_serrote'],['fita','📏 Fita métrica',true,'av_fita'],['furadeira','🛠️ Furadeira',false,'av_furadeira','tg_furadeira']]}];
+/* lugar na bancada e lugar na mesa de cada item */
+const SHELF=[-1.5,-.9,-.3,.3,.9,1.5],DROP=[[-.65,.35],[-.4,-.05],[-.1,.38],[.2,-.05],[.45,.32],[.72,-.02]];
+const halo=mesh(new THREE.TorusGeometry(.3,.035,8,36),glow(0xfff07a),0,0,0,gran);halo.rotation.x=Math.PI/2;halo.castShadow=false;
+const UNCLE_HOME={x:X5-1.6,z:.3},HELPER={x:X5+1.75,z:.15},KID_HOME={x:X5+.8,z:-.7};
+let G={step:''},noteT=0,noteI=0;
+function granStepTo(step){G.step=step;G.t=0;const ask=step==='choose';$('choose').style.display=ask?'flex':'none';$('want').style.display=['ask','choose','walk','carry','uncle','ucarry'].includes(step)?'block':'none'}
+function setTask(k){
+  G.task=k;G.i=0;const T=TASKS[k];
+  for(const t of TASKS)t.room.visible=t===T;
+  G.props.forEach(p=>p.parent&&p.parent.remove(p));
+  G.props=T.items.map((it,i)=>{const m=prop(it[0]);m.position.set(X5+SHELF[i],.8,-2.15);m.scale.setScalar(1.6);gran.add(m);return m});
+  granny.position.set(T.who===granny?HELPER.x:X5+2.9,0,T.who===granny?HELPER.z:-1.6);grandpa.position.set(T.who===grandpa?HELPER.x:X5+3,0,T.who===grandpa?HELPER.z:-1.5);
+  granny.visible=T.who===granny;grandpa.visible=T.who===grandpa;
+  for(const c of[granny,grandpa])c.rotation.set(0,-.45,0);
+  allana.position.set(KID_HOME.x,0,KID_HOME.z);allana.rotation.set(0,-.2,0);
+  uncle.position.set(UNCLE_HOME.x,0,UNCLE_HOME.z);uncle.rotation.set(0,.45,0);
+  granStepTo('intro');T.intro.forEach(sayId);
+}
+function startGran(){
+  flushVoice();stopEar();phase=7;state='gran';closePanel();$('panel').classList.remove('low');$('talk').style.display='none';
+  road.visible=yard.visible=sch.visible=cls.visible=park.visible=false;gran.visible=true;
+  for(const id of['nexthouse','brake','dash','meter','track','count','sword','throw','calm'])$(id).style.display='none';document.body.classList.remove('racing');
+  monsterOn=false;monster.visible=false;marker.visible=ring.visible=false;fairy.visible=false;portal.visible=false;cast=null;swing=-1;slash.visible=false;cheer=0;target=null;shake=0;q=0;
+  if(sword)sword.visible=false;if(angry){angry.parent.remove(angry);angry=null}if(cloud){scene.remove(cloud);cloud=null}
+  buildAllana();const u=allana.userData;if(u.pack)u.pack.visible=false;u.body.position.set(0,0,0);u.body.rotation.set(0,0,0);
+  scene.add(allana);allana.visible=true;allana.scale.setScalar(1);mom.visible=false;
+  if(G.props)G.props.forEach(p=>p.parent&&p.parent.remove(p));
+  G={step:'',props:[],stars:0,clean:true};setTask(0);hud();cam.position.set(X5,cam.aspect<1?5.6:3.8,cam.aspect<1?10.1:6.5);
+}
+function askItem(){
+  const it=TASKS[G.task].items[G.i];G.clean=true;$('want').textContent=it[1];granStepTo('ask');sayId(it[3]);
+}
+function choose(self){
+  if(G.step!=='choose')return;const T=TASKS[G.task],it=T.items[G.i],safe=it[2];flushVoice();
+  if(self===safe){if(G.clean)G.stars++;sayId(self?'av_eu':'tg_pede');if(!self)sayId('tg_claro');tada();granStepTo(self?'walk':'uncle');return}
+  G.clean=false;sayId(self?it[4]:'tg_voce');beep(260,.2,'triangle');granStepTo('ask');
+}
+$('self').onclick=()=>choose(true);$('help').onclick=()=>choose(false);
+function carried(who,m,dt){
+  const f=who.rotation.y,d=.46*who.scale.x;m.position.set(who.position.x+Math.sin(f)*d,.82*who.scale.x+who.userData.body.position.y,who.position.z+Math.cos(f)*d);
+  who.userData.arms.forEach(a=>a.rotation.x=-1.15);who.userData.elbows.forEach(e=>e.rotation.x=-.35);
+}
+function placeAt(m,dt){const [dx,dz]=DROP[G.i],y=G.task?.62:.68;m.position.set(X5+dx*(G.task?.8:1),y,.15+dz*(G.task?.6:1));m.scale.setScalar(G.task?1.1:1.25);burst(m.position.clone().setY(y+.3),18,CONFETTI,2,2);beep(880,.12);beep(1180,.15,'sine',.1)}
+function nextItem(){
+  if(++G.i<TASKS[G.task].items.length){askItem();return}
+  granStepTo('done');sayId(TASKS[G.task].done);tada();
+}
+function gsnap(c){for(const a of c.userData.arms){a.rotation.x=0}}
+function granEnd(){
+  granStepTo('end');sayId('gran_fim');
+  panel(`<h1>🏡 Parabéns, ${me().replace(/[<>&]/g,'')}!</h1><p class="moral">Faca, fogo, vidro e ferramenta pesada:<br><b>peça ajuda a um adulto!</b></p><p class="stars">${'⭐'.repeat(Math.max(1,Math.ceil(G.stars/TASKS.length/2)))}</p><button class="go" id="again">Jogar de novo</button><button class="chip" id="home">Voltar ao menu</button>`);
+  $('again').onclick=startGran;$('home').onclick=()=>location.reload();
+}
+function granStep(dt){
+  G.t+=dt;const st=G.step,T=TASKS[G.task],m=G.props[G.i],it=T.items[G.i],p=allana.position;
+  const helping=st==='uncle'||st==='ucarry'||st==='uback';
+  /* a música para quando o tio levanta ou quando alguém fala */
+  if(!helping){animate(uncle,0,dt);sit();const playing=!talking();strum(playing);
+    if(playing&&(noteT-=dt)<=0){noteT=.55;beep([262,330,392,523,392,330,294,392][noteI++%8],.16,'triangle');burst(new THREE.Vector3(uncle.position.x+.45,1.5,uncle.position.z+.3),1,[0xffd93d,0x8ae6ff,0xff9ee0],.4,1.1)}}
+  if(st!=='walk'&&st!=='carry')animate(allana,0,dt);
+  animate(T.who,0,dt);
+  halo.visible=(st==='ask'||st==='choose');
+  if(halo.visible){/* o objeto pedido sobe e cresce, para dar para ver bem */
+    m.scale.setScalar(2.9);m.position.y=2+Math.sin(clock*3)*.06;m.rotation.set(.45,Math.sin(clock*1.6)*.45,0);halo.position.set(m.position.x,m.position.y+.12,m.position.z-.3);halo.rotation.x=0;halo.scale.setScalar(1.7+Math.sin(clock*6)*.1);
+    face(T.who,allana)}
+  if(st==='intro'){if(!talking()&&G.t>1)askItem()}
+  else if(st==='ask'){if(!talking()&&G.t>.4)granStepTo('choose')}
+  else if(st==='walk'){m.rotation.set(0,0,0);m.scale.setScalar(1.6);m.position.y=.8;if(moveTo(allana,p.x<m.position.x-.05||p.x>m.position.x+.05?m.position.x:p.x,-1.55,2.2,dt))granStepTo('carry')}
+  else if(st==='carry'){const [dx]=DROP[G.i],there=moveTo(allana,X5+dx*.8,-.75,1.8,dt);carried(allana,m,dt);if(there){gsnap(allana);allana.rotation.y=0;placeAt(m);granStepTo('placed')}}
+  else if(st==='uncle'){m.rotation.set(0,0,0);m.scale.setScalar(1.6);m.position.y=.8;uncle.userData.body.position.y=0;guitar.visible=false;uncle.userData.legs.forEach(l=>l.rotation.z=0);
+    if(G.t>.3&&moveTo(uncle,m.position.x,-1.45,2.4,dt))granStepTo('ucarry')}
+  else if(st==='ucarry'){const [dx]=DROP[G.i],there=moveTo(uncle,X5+dx*.8-.25,-.75,1.8,dt);carried(uncle,m,dt);if(there){gsnap(uncle);placeAt(m);granStepTo('uback')}}
+  else if(st==='uback'){if(moveTo(uncle,UNCLE_HOME.x,UNCLE_HOME.z,2.4,dt)){uncle.rotation.y=.45;guitar.visible=true;nextItem()}}
+  else if(st==='placed'){moveTo(allana,KID_HOME.x,KID_HOME.z,2.4,dt)&&!talking()&&G.t>.6&&(allana.rotation.y=0,nextItem())}
+  else if(st==='done'){const j=Math.abs(Math.sin(clock*7));allana.userData.body.position.y=j*.22;allana.userData.arms.forEach((a,i)=>a.rotation.z=(i?1:-1)*(2.2+j*.4));face(T.who,allana);
+    if(!talking()&&G.t>1.5){allana.userData.body.position.y=0;if(G.task+1<TASKS.length)setTask(G.task+1);else granEnd()}}
+}
+
 /* ================= editor de personagens ================= */
 const HAIRS=[['chiquinhas','Chiquinhas'],['cacheado','Cacheado'],['longo','Liso comprido'],['coque','Coque'],['curto','Curtinho'],['rabo','Rabo de cavalo'],['blackpower','Black power'],['trancas','Tranças'],['careca','Careca']];
 const HATS=[['nada','Nada'],['bone','Boné'],['chapeu','Chapéu'],['laco','Laço'],['tiara','Tiara'],['flor','Flor'],['coroa','Coroa']];
@@ -1664,14 +1842,14 @@ const SKINS=['#f6d0b1','#f0c29c','#e5ab7d','#c98d62','#b97c52','#9c6440','#6b422
  COLORS=['#ff4fa0','#ef4d4d','#ffb020','#ffd93d','#57b368','#35c7b5','#3f7fe0','#8e7dff','#3b2a63','#ffffff','#17151a','#e8bd4e'],
  FURS=['#232027','#f7f4ee','#8a5a36','#c98d4a','#e8cfa0','#9a9a9a','#6b422a','#ff9ec4'],MONSTERS=['#7fc241','#e2503a','#86c95a','#a985e0','#ff8a6b','#6fc3e8','#8d7cc9','#ff9ec4','#ffd93d','#2fa88f'];
 const F=(k,label,type,list)=>({k,label,type,list});
-const PERSON=(topLabel,bottomLabel)=>[F('skin','Pele','color',SKINS),F('style','Cabelo','pick',HAIRS),F('hair','Cor do cabelo, barba e bigode','color',HAIRC),F('eyes','Olhos','color',EYES),
+const PERSON=(topLabel,bottomLabel)=>[F('skin','Pele','color',SKINS),F('build','Corpo','pick',[['magro','Magro'],['normal','Normal'],['gordo','Gordinho']]),F('style','Cabelo','pick',HAIRS),F('hair','Cor do cabelo, barba e bigode','color',HAIRC),F('eyes','Olhos','color',EYES),
   F('beard','Barba','pick',[['nada','Sem'],['curta','Curta'],['cheia','Cheia'],['cavanhaque','Cavanhaque']]),F('mustache','Bigode','pick',[['nada','Sem'],['fino','Fino'],['grosso','Grosso'],['enrolado','Enrolado']]),
   F('glasses','Óculos','pick',GLASS),F('hat','Na cabeça','pick',HATS),F('earrings','Brincos','pick',[['nada','Sem'],['bolinha','Bolinha'],['argola','Argola']]),F('accColor','Cor dos acessórios','color',COLORS),
   F('top',topLabel,'color',CLOTHES),F('bottom',bottomLabel,'color',CLOTHES),F('dots','Estampa','pick',[[false,'Lisa'],[true,'Bolinhas']])];
 const DOG=[F('fur','Pelo','color',FURS),F('ear','Orelhas e patas','color',FURS),F('ears','Orelhas','pick',[['caida','Caídas'],['pe','Em pé']]),F('fluffy','Peludo','pick',YESNO),F('spots','Manchas','pick',YESNO),F('spotColor','Cor das manchas','color',FURS),
   F('size','Tamanho','pick',[['p','Pequeno'],['m','Médio'],['g','Grande']]),F('collar','Coleira','color',COLORS),F('glasses','Óculos','pick',GLASS),F('hat','Na cabeça','pick',HATS),F('accColor','Cor dos acessórios','color',COLORS)];
 const MINI=[F('color','Cor','color',MONSTERS),F('dark','Cor dos chifres e detalhes','color',MONSTERS),F('hat','Na cabeça','pick',HATS),F('glasses','Óculos','pick',GLASS),F('mustache','Bigode','pick',YESNO),F('accColor','Cor dos acessórios','color',COLORS)];
-const person0=o=>Object.assign({beard:'nada',mustache:'nada',glasses:'nada',hat:'nada',earrings:'nada',accColor:'#ff4fa0',dots:true},o);
+const person0=o=>Object.assign({build:'normal',beard:'nada',mustache:'nada',glasses:'nada',hat:'nada',earrings:'nada',accColor:'#ff4fa0',dots:true},o);
 const mini0=o=>Object.assign({hat:'nada',glasses:'nada',mustache:'nao',accColor:'#ff4fa0'},o);
 const dog0=o=>Object.assign({ears:'caida',fluffy:'nao',spots:'nao',spotColor:'#8a5a36',size:'m',glasses:'nada',hat:'nada',accColor:'#ff4fa0'},o);
 const LOOKS={};
@@ -1686,6 +1864,10 @@ const CAST=[
   {id:'prof',label:'👩‍🏫 Professora',obj:()=>teacher,zoom:.82,mid:1.15,fields:PERSON('Blusa','Calça'),def:person0({skin:'#e5ab7d',hair:'#6b3a1a',style:'coque',eyes:'#1d6b3a',top:'#f0a12e',bottom:'#5b4a8a',glasses:'redondo',accColor:'#3b2a63'}),apply:dressPerson(teacher)},
   {id:'tio',label:'🧑‍✈️ Tio da van',obj:()=>driver,zoom:.88,mid:1.08,fields:PERSON('Blusa','Calça'),def:person0({skin:'#9c6440',hair:'#1a120c',style:'curto',eyes:'#2a1a10',top:'#3f7fe0',bottom:'#2b2f38',hat:'bone',mustache:'grosso',accColor:'#2b4a8f',dots:false}),apply:dressPerson(driver)},
   {id:'colega',label:'🧒 Colega da escolinha',obj:()=>kid,fields:PERSON('Blusa','Calça'),def:person0({skin:'#f0c29c',hair:'#b4521f',style:'curto',eyes:'#2563b0',top:'#3fae5a',bottom:'#35507a',dots:false}),apply:dressPerson(kid)},
+  {id:'vovo_f',label:'👵 Vovó',obj:()=>granny,sc:1.08,zoom:.84,mid:1.1,fields:PERSON('Blusa','Calça'),def:person0({skin:'#c98d62',hair:'#dcdcdc',style:'coque',eyes:'#2a1a10',top:'#c7548a',bottom:'#5b4a8a',glasses:'redondo',earrings:'bolinha',accColor:'#8e3f8f'}),apply:dressPerson(granny)},
+  {id:'vovo_m',label:'👴 Vovô',obj:()=>grandpa,sc:1.12,zoom:.82,mid:1.15,fields:PERSON('Blusa','Calça'),def:person0({skin:'#b97c52',hair:'#cfcfcf',style:'curto',eyes:'#2a1a10',top:'#4a7a5a',bottom:'#4a4038',mustache:'grosso',glasses:'quadrado',accColor:'#3b2a63',dots:false}),apply:dressPerson(grandpa)},
+  {id:'tiog',label:'🎸 Tio Gordo',obj:()=>uncle,sc:1.12,zoom:.82,mid:1.1,fields:[...PERSON('Blusa','Calça'),F('guitar','Cor do violão','color',['#c8843c','#8a4b22','#e2503a','#3f7fe0','#35c7b5','#ffd93d','#17151a','#f7f4ee'])],
+    def:{...person0({build:'gordo',skin:'#c98d62',hair:'#1a120c',style:'curto',eyes:'#2a1a10',top:'#e8a13a',bottom:'#35507a',beard:'curta',dots:false}),guitar:'#c8843c'},apply:o=>{uncle.userData.dress(o);guitarWood.color.set(o.guitar)}},
   girlDef(0,'Coleguinha 1'),girlDef(1,'Coleguinha 2'),girlDef(2,'Coleguinha 3'),girlDef(3,'Coleguinha 4'),
   {id:'toi',label:'🐶 Tói',obj:()=>toi.g,dog:toi,fields:DOG,def:dog0({fur:'#232027',ear:'#17151a',collar:'#ef4d4d'}),apply:o=>toi.dress(o),zoom:1.7},
   {id:'maria',label:'🐩 Maria',obj:()=>maria.g,dog:maria,fields:DOG,def:dog0({fur:'#f7f4ee',ear:'#e9dfd0',collar:'#ff4fa0',hat:'laco',size:'g'}),apply:o=>maria.dress(o),zoom:1.5},
@@ -1738,11 +1920,11 @@ function studioReturn(){
 function studioShow(id){
   const c=byId(id),o=c.obj();
   if(!loaned||loaned.o!==o){studioReturn();
-    loaned={o,parent:o.parent,pos:o.position.clone(),rot:o.rotation.clone(),scale:o.scale.clone(),visible:o.visible,hidden:[],keepScale:!!c.dog||id==='fada'};
+    loaned={o,parent:o.parent,sitting:o===uncle,pos:o.position.clone(),rot:o.rotation.clone(),scale:o.scale.clone(),visible:o.visible,hidden:[],keepScale:!!c.dog||id==='fada'};
     studio.add(o);
     if(o===kid&&kidFrown.visible){kidFrown.visible=false;loaned.hidden.push(kidFrown)}}
   o.visible=true;o.position.set(XS,id==='fada'?1.15:0,0);
-  if(c.dog){}else if(o===mom)o.scale.setScalar(1.12);else if(o===teacher)o.scale.setScalar(1.15);else if(id!=='fada'&&id!=='allana')o.scale.setScalar(1);
+  if(c.dog){}else if(o===mom)o.scale.setScalar(1.12);else if(o===teacher)o.scale.setScalar(1.15);else if(c.sc)o.scale.setScalar(c.sc);else if(id!=='fada'&&id!=='allana')o.scale.setScalar(1);
   studioZoom=c.zoom||1;studioMid=c.mid;wall.color.set(id==='fada'?'#2b2a5a':'#bfe3ff');
 }
 let studioZoom=1,studioMid;
@@ -1755,7 +1937,7 @@ function studioView(){
 function studioStep(dt){
   const c=byId(editing),o=c.obj();eSpinHold-=dt;if(eSpinHold<=0&&dragX===null)eSpin+=(Math.sin(clock*.7)*.6-eSpin)*Math.min(1,dt*2);
   o.rotation.set(0,eSpin+(c.dog?-Math.PI/2+.75:0),0);
-  if(c.dog){dogStep(c.dog,0,dt,false)}else if(o.userData.legs)animate(o,0,dt);
+  if(c.dog){dogStep(c.dog,0,dt,false)}else if(o.userData.legs){animate(o,0,dt);if(o===uncle){o.userData.body.position.y=0;strum(false)}}
   if(editing==='fada'){o.position.y=1.15+Math.sin(clock*3)*.05;wings.forEach((w,i)=>w.rotation.y=(i?1:-1)*Math.sin(clock*9)*.5)}
 }
 R.domElement.addEventListener('pointerdown',e=>{if(editing)dragX=e.clientX});
@@ -1778,7 +1960,7 @@ $('opene').onclick=()=>{audioOn();$('menu').style.display='none';$('editor').sty
   studio.visible=true;editing='allana';eSpin=0;studioShow('allana');drawEditor()};
 $('closee').onclick=()=>{studioReturn();editing=null;studio.visible=false;$('editor').style.display='none';$('menu').style.display='block'};
 $('ereset').onclick=()=>{const id=editing;
-  if(id==='allana'){Object.assign(cfg,{skin:'#c98d62',hair:'#3b2214',style:'chiquinhas',eyes:'#3a2412',pj:'#8e7dff',bottom:null,dots:true,beard:'nada',mustache:'nada',glasses:'nada',hat:'nada',earrings:'nada',accColor:'#ff4fa0'});save()}else delete LOOKS[id];
+  if(id==='allana'){Object.assign(cfg,{skin:'#c98d62',hair:'#3b2214',style:'chiquinhas',eyes:'#3a2412',pj:'#8e7dff',bottom:null,dots:true,beard:'nada',mustache:'nada',glasses:'nada',hat:'nada',earrings:'nada',accColor:'#ff4fa0',build:'normal'});save()}else delete LOOKS[id];
   saveLooks();applyLook(id);studioShow(id);drawEditor()};
 /* na nuvem vai só o visual: nem o nome nem a foto */
 let cloudLooks=false;
@@ -1799,5 +1981,5 @@ try{const d=JSON.parse(localStorage.getItem('looks'));if(d)loadLooks(d)}catch(e)
 
 let last=performance.now();
 R.setAnimationLoop(t=>{const dt=Math.min(.05,(t-last)/1000);last=t;step(dt);R.render(scene,cam)});
-window.__t={look,get editing(){return editing},cast:()=>CAST.map(c=>c.id),dash,get run(){return{step:R6.step,race:R6.race,x:+(allana.position.x-X4).toFixed(1),dog:R6.dog?+(R6.dog.g.position.x-X4).toFixed(1):0,won:R6.won}},get van(){const g=vanTargets()[V.leg];return{step:V.step,leg:V.leg,missed:V.missed,dx:g?+(g.x-van.position.x).toFixed(2):0}},girls:()=>girls.map(g=>({x:g.c.position.x,z:g.c.position.z,friend:g.friend})),get pos(){return{x:allana.position.x,z:allana.position.z,tx:teacher.position.x,tz:teacher.position.z,stun:Y.stun}},get yard(){return{hit:!!Y.hit,step:Y.step,hits:Y.hits,monsters:girls.filter(g=>g.monster).length}},get cls(){return{grump:grump.visible?+grump.scale.x.toFixed(2):0,party:!!C.party,state,open:C.open,i:C.i,stars:C.stars,useButtons}},get school(){return{state,lives,x:allana.position.x,z:allana.position.z}},get busy(){return !!cast||shots.length>0},attack,near:()=>{monster.position.set(allana.position.x+1.4,0,allana.position.z+.3)},step,render:()=>R.render(scene,cam),stop:()=>R.setAnimationLoop(null),get s(){return{state,q,bag,hits,monsterOn,x:allana.position.x,z:allana.position.z}},go:(x,z)=>target=new THREE.Vector3(x,0,z),throwToy,give:n=>{bag=n;hud()}};
+window.__t={choose,get gran(){const it=G.task!==undefined&&TASKS[G.task].items[G.i];return{step:G.step,task:G.task,i:G.i,safe:it?it[2]:null,stars:G.stars}},look,get editing(){return editing},cast:()=>CAST.map(c=>c.id),dash,get run(){return{step:R6.step,race:R6.race,x:+(allana.position.x-X4).toFixed(1),dog:R6.dog?+(R6.dog.g.position.x-X4).toFixed(1):0,won:R6.won}},get van(){const g=vanTargets()[V.leg];return{step:V.step,leg:V.leg,missed:V.missed,dx:g?+(g.x-van.position.x).toFixed(2):0}},girls:()=>girls.map(g=>({x:g.c.position.x,z:g.c.position.z,friend:g.friend})),get pos(){return{x:allana.position.x,z:allana.position.z,tx:teacher.position.x,tz:teacher.position.z,stun:Y.stun}},get yard(){return{hit:!!Y.hit,step:Y.step,hits:Y.hits,monsters:girls.filter(g=>g.monster).length}},get cls(){return{grump:grump.visible?+grump.scale.x.toFixed(2):0,party:!!C.party,state,open:C.open,i:C.i,stars:C.stars,useButtons}},get school(){return{state,lives,x:allana.position.x,z:allana.position.z}},get busy(){return !!cast||shots.length>0},attack,near:()=>{monster.position.set(allana.position.x+1.4,0,allana.position.z+.3)},step,render:()=>R.render(scene,cam),stop:()=>R.setAnimationLoop(null),get s(){return{state,q,bag,hits,monsterOn,x:allana.position.x,z:allana.position.z}},go:(x,z)=>target=new THREE.Vector3(x,0,z),throwToy,give:n=>{bag=n;hud()}};
 </script></body></html>

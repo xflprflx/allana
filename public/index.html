@@ -557,7 +557,7 @@ const LINES=[
  ['av_eu','Allana','Eu pego!'],
  ['gran_fim','Narração','Parabéns, {nome}! Você ajudou muito e soube pedir ajuda.']];
 let AC,muted=false;
-function beep(f,d=.15,type='sine',when=0){if(!AC||muted)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(cur?.05:.14,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}
+function beep(f,d=.15,type='sine',when=0,vol=.14){if(!AC||muted)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(cur?Math.min(vol,.05):vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}
 const tada=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.25,'triangle',i*.12));
 function audioOn(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
 const custom={};
@@ -916,7 +916,7 @@ function step(dt){
   if(phase===6&&state!=='menu'){
     if(R6.step==='gift'||R6.step==='shoes'){cx=X4;cz=.2;h=tall?3.6:2.8;back=tall?7.6:5.2;ly=tall?.4:.6}
     else{const gap=R6.dog?Math.max(-1.2,Math.min(1.2,R6.dog.g.position.x-p.x)):0;cx=p.x+gap*.5+(tall?0:1.2);cz=0;h=tall?5.2:3.6;back=tall?10.5:7.5;ly=tall?.3:.8}}
-  if(phase===7&&state!=='menu'){cx=X5;cz=-.5;h=tall?6.4:3.7;back=tall?10.2:5.9;ly=tall?.35:.9}
+  if(phase===7&&state!=='menu'){cx=X5;cz=-.5;h=tall?7:3.8;back=tall?11.5:6.2;ly=tall?.4:.95}
   if(editing){const t=studioView();cx=t.cx;cz=t.cz;h=t.h;back=t.back;ly=t.ly;studioStep(dt)}
   sun.position.set(cx+6,9,cz+7);sun.target.position.set(cx,0,cz);
   if(phase===2&&state==='sangry'&&!cloud&&sc<2.2){cx=p.x;cz=p.z;h=2.4;back=tall?4.6:3.6;ly=1.35}
@@ -1721,14 +1721,60 @@ for(const c of[granny,grandpa,uncle]){scene.remove(c);gran.add(c)}
 granny.scale.setScalar(1.08);grandpa.scale.setScalar(1.12);uncle.scale.setScalar(1.12);
 /* violão */
 const guitarWood=own('#c8843c',.4),guitar=group(0,0,uncle.userData.body);
-(function(){const g=guitar,d=mat(0x3a2415,.6);
-  const b1=cyl(.21,.21,.11,guitarWood,-.1,0,0,g);b1.rotation.x=Math.PI/2;const b2=cyl(.16,.16,.11,guitarWood,.14,0,0,g);b2.rotation.x=Math.PI/2;
-  mesh(new THREE.CircleGeometry(.065,24),d,.01,0,.062,g);box(.05,.13,.02,d,-.17,0,.062,g,.008);
-  box(.5,.06,.05,d,.47,0,.02,g,.012);box(.13,.11,.05,guitarWood,.78,0,.02,g,.02);for(const y of[-.018,.018])box(.9,.006,.006,chrome,.27,y,.075,g,.002);
-  g.position.set(.03,.98,.43);g.rotation.z=.32})();
+(function(){const g=guitar,dark=mat(0x3a2415,.55),cream=mat(0xf5e6c8,.5);
+  const half=[[-.33,0],[-.3,.14],[-.17,.215],[-.03,.175],[.05,.128],[.13,.158],[.22,.14],[.27,0]];
+  const sh=new THREE.Shape();sh.moveTo(...half[0]);sh.splineThru(half.slice(1).map(q=>new THREE.Vector2(...q)));sh.splineThru(half.slice(0,-1).reverse().map(q=>new THREE.Vector2(q[0],-q[1])));
+  mesh(new THREE.ExtrudeGeometry(sh,{depth:.09,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:3,curveSegments:24}),guitarWood,0,0,-.05,g);
+  mesh(new THREE.CircleGeometry(.062,32),mat(0x140b06,.9),.04,0,.054,g);mesh(new THREE.TorusGeometry(.074,.008,8,32),cream,.04,0,.054,g);
+  box(.04,.13,.018,dark,-.18,0,.058,g,.007);
+  box(.58,.062,.04,dark,.52,0,.045,g,.012);for(let k=0;k<9;k++)box(.006,.064,.006,chrome,.3+k*.055,0,.068,g,.002);
+  box(.15,.105,.04,guitarWood,.87,0,.04,g,.02);for(let k=0;k<3;k++)for(const y of[-1,1]){ball(.016,chrome,.83+k*.042,y*.072,.04,g,10)}
+  for(let k=0;k<4;k++)box(1.0,.004,.004,cream,.32,-.021+k*.014,.076,g,.001);
+  g.position.set(-.06,.97,.45);g.rotation.z=.32})();
+/* leva a mão até um ponto do corpo, dobrando o cotovelo para fora */
+const DOWN=new THREE.Vector3(0,-1,0);
+function reach(i,target){
+  const u=uncle.userData,a=u.arms[i],e=u.elbows[i],k=1.22;a.scale.setScalar(k);a.position.z=.1;
+  const L1=.3*k,L2=.29*k,d=target.clone().sub(a.position),len=Math.min(d.length(),L1+L2-.004);d.normalize();
+  const bend=Math.acos(Math.max(-1,Math.min(1,(L1*L1+len*len-L2*L2)/(2*L1*len))));
+  const pole=new THREE.Vector3(i?1:-1,-.7,-.2);pole.addScaledVector(d,-pole.dot(d)).normalize();
+  const elbow=d.clone().multiplyScalar(Math.cos(bend)).addScaledVector(pole,Math.sin(bend)).multiplyScalar(L1).add(a.position);
+  a.quaternion.setFromUnitVectors(DOWN,elbow.clone().sub(a.position).normalize());
+  const fore=a.position.clone().addScaledVector(d,len).sub(elbow).normalize().applyQuaternion(a.quaternion.clone().invert());
+  e.quaternion.setFromUnitVectors(DOWN,fore);
+}
+const onGuitar=(x,y,z)=>new THREE.Vector3(x,y,z).applyEuler(guitar.rotation).add(guitar.position);
+let beat=0,swing_=0,lastStrum=-9;
 function strum(playing){
-  const u=uncle.userData,a=u.arms,e=u.elbows,w=playing?Math.sin(clock*11)*.14:0;
-  a[0].rotation.set(-.55,0,-.05);e[0].rotation.x=-1.15+w;a[1].rotation.set(-.35,0,.75);e[1].rotation.x=-.95;
+  /* esquerda no braço do violão, direita tocando as cordas na boca */
+  const since=beat-lastStrum,down=playing&&since<.75?Math.cos(since/.75*Math.PI)*swing_:0;
+  reach(1,onGuitar(.56+(playing?Math.floor(beat/8)%2*.07:0),-.01,.07));
+  reach(0,onGuitar(.02,.05-down*.11,.14));
+}
+function unpose(){
+  const u=uncle.userData;u.arms.forEach((a,i)=>{a.scale.setScalar(1);a.position.z=0;a.rotation.set(0,0,(i?1:-1)*.16);u.elbows[i].rotation.set(-.18,0,0)});
+  u.head.rotation.z=0;u.body.rotation.z=0;
+}
+/* música animada: baixo, batida e melodia, quatro compassos que se repetem */
+const CHORDS=[[131,196,[262,330,392]],[175,262,[349,440,523]],[196,294,[392,494,587]],[131,196,[262,330,392]]];
+const TUNE=[659,0,784,659,880,784,659,0, 698,0,880,698,1047,880,698,0, 784,784,0,784,988,880,784,698, 659,784,659,523,587,659,523,0];
+const STRUM={0:1,2:1,3:-1,5:-1,6:1,7:-1},EIGHTH=.2;
+let step8=0,acc8=0;
+function music(dt){
+  beat+=dt/EIGHTH;acc8+=dt;
+  if(acc8<EIGHTH)return;acc8%=EIGHTH;
+  const k=step8%8,[low,high,chord]=CHORDS[Math.floor(step8/8)%4],note=TUNE[step8%TUNE.length];
+  if(k===0||k===4)beep(k?high:low,.3,'sine',0,.13);
+  if(STRUM[k]){swing_=STRUM[k];lastStrum=beat;(swing_>0?chord:[...chord].reverse()).forEach((f,i)=>beep(f,.22,'triangle',i*.014,.045))}
+  if(note)beep(note,.17,'square',0,.028);
+  if(k===0||k===4)burst(new THREE.Vector3(uncle.position.x+.5,1.55,uncle.position.z+.35),1,[0xffd93d,0x8ae6ff,0xff9ee0],.5,1.2);
+  step8++;
+}
+/* sentado, batendo o pé e balançando a cabeça no ritmo */
+function groove(playing){
+  const u=uncle.userData,t=beat*Math.PI/4;
+  u.head.rotation.z=playing?Math.sin(t)*.16:0;u.head.rotation.x=playing?.06+Math.abs(Math.sin(t*2))*.07:0;u.body.rotation.z=playing?Math.sin(t)*.045:0;
+  if(playing)u.knees[0].rotation.x=1.5-Math.max(0,Math.sin(t*2))*.3;
 }
 function sit(){const u=uncle.userData;u.body.position.y=-.3;u.legs.forEach((l,i)=>{l.rotation.x=-1.5;l.rotation.z=(i?1:-1)*.12});u.knees.forEach(k=>k.rotation.x=1.5)}
 
@@ -1757,17 +1803,16 @@ const TASKS=[
 /* lugar na bancada e lugar na mesa de cada item */
 const SHELF=[-1.5,-.9,-.3,.3,.9,1.5],DROP=[[-.65,.35],[-.4,-.05],[-.1,.38],[.2,-.05],[.45,.32],[.72,-.02]];
 const halo=mesh(new THREE.TorusGeometry(.3,.035,8,36),glow(0xfff07a),0,0,0,gran);halo.rotation.x=Math.PI/2;halo.castShadow=false;
-const UNCLE_HOME={x:X5-1.6,z:.3},HELPER={x:X5+1.75,z:.15},KID_HOME={x:X5+.8,z:-.7};
-let G={step:''},noteT=0,noteI=0;
+const UNCLE_HOME={x:X5-1.6,z:.3},HELPER={x:X5+1.3,z:.35},KID_HOME={x:X5+.35,z:-.75},BESIDE={x:X5+2.15,z:-.15};
+let G={step:''};
 function granStepTo(step){G.step=step;G.t=0;const ask=step==='choose';$('choose').style.display=ask?'flex':'none';$('want').style.display=['ask','choose','walk','carry','uncle','ucarry'].includes(step)?'block':'none'}
 function setTask(k){
   G.task=k;G.i=0;const T=TASKS[k];
   for(const t of TASKS)t.room.visible=t===T;
   G.props.forEach(p=>p.parent&&p.parent.remove(p));
   G.props=T.items.map((it,i)=>{const m=prop(it[0]);m.position.set(X5+SHELF[i],.8,-2.15);m.scale.setScalar(1.6);gran.add(m);return m});
-  granny.position.set(T.who===granny?HELPER.x:X5+2.9,0,T.who===granny?HELPER.z:-1.6);grandpa.position.set(T.who===grandpa?HELPER.x:X5+3,0,T.who===grandpa?HELPER.z:-1.5);
-  granny.visible=T.who===granny;grandpa.visible=T.who===grandpa;
-  for(const c of[granny,grandpa])c.rotation.set(0,-.45,0);
+  /* os dois aparecem; quem está pedindo fica na frente */
+  for(const c of[granny,grandpa]){const at=c===T.who?HELPER:BESIDE;c.position.set(at.x,0,at.z);c.rotation.set(0,c===T.who?-.45:-.3,0);c.visible=true}
   allana.position.set(KID_HOME.x,0,KID_HOME.z);allana.rotation.set(0,-.2,0);
   uncle.position.set(UNCLE_HOME.x,0,UNCLE_HOME.z);uncle.rotation.set(0,.45,0);
   granStepTo('intro');T.intro.forEach(sayId);
@@ -1811,14 +1856,15 @@ function granStep(dt){
   G.t+=dt;const st=G.step,T=TASKS[G.task],m=G.props[G.i],it=T.items[G.i],p=allana.position;
   const helping=st==='uncle'||st==='ucarry'||st==='uback';
   /* a música para quando o tio levanta ou quando alguém fala */
-  if(!helping){animate(uncle,0,dt);sit();const playing=!talking();strum(playing);
-    if(playing&&(noteT-=dt)<=0){noteT=.55;beep([262,330,392,523,392,330,294,392][noteI++%8],.16,'triangle');burst(new THREE.Vector3(uncle.position.x+.45,1.5,uncle.position.z+.3),1,[0xffd93d,0x8ae6ff,0xff9ee0],.4,1.1)}}
+  if(!helping){unpose();animate(uncle,0,dt);sit();const playing=!talking();if(playing)music(dt);groove(playing);strum(playing)}
+  else{const u=uncle.userData;unpose();u.body.position.y=0}
   if(st!=='walk'&&st!=='carry')animate(allana,0,dt);
-  animate(T.who,0,dt);
+  animate(granny,0,dt);animate(grandpa,0,dt);
+  for(const c of[granny,grandpa])if(c!==T.who)c.userData.head.rotation.z=talking()?0:Math.sin(beat*Math.PI/4)*.12;else c.userData.head.rotation.z=0;
   halo.visible=(st==='ask'||st==='choose');
   if(halo.visible){/* o objeto pedido sobe e cresce, para dar para ver bem */
-    m.scale.setScalar(2.9);m.position.y=2+Math.sin(clock*3)*.06;m.rotation.set(.45,Math.sin(clock*1.6)*.45,0);halo.position.set(m.position.x,m.position.y+.12,m.position.z-.3);halo.rotation.x=0;halo.scale.setScalar(1.7+Math.sin(clock*6)*.1);
-    face(T.who,allana)}
+    m.scale.setScalar(2.9);m.position.y=2.4+Math.sin(clock*3)*.06;m.rotation.set(.45,Math.sin(clock*1.6)*.45,0);halo.position.set(m.position.x,m.position.y+.12,m.position.z-.3);halo.rotation.x=0;halo.scale.setScalar(1.7+Math.sin(clock*6)*.1);
+    T.who.rotation.y=-.45}
   if(st==='intro'){if(!talking()&&G.t>1)askItem()}
   else if(st==='ask'){if(!talking()&&G.t>.4)granStepTo('choose')}
   else if(st==='walk'){m.rotation.set(0,0,0);m.scale.setScalar(1.6);m.position.y=.8;if(moveTo(allana,p.x<m.position.x-.05||p.x>m.position.x+.05?m.position.x:p.x,-1.55,2.2,dt))granStepTo('carry')}
@@ -1828,7 +1874,7 @@ function granStep(dt){
   else if(st==='ucarry'){const [dx]=DROP[G.i],there=moveTo(uncle,X5+dx*.8-.25,-.75,1.8,dt);carried(uncle,m,dt);if(there){gsnap(uncle);placeAt(m);granStepTo('uback')}}
   else if(st==='uback'){if(moveTo(uncle,UNCLE_HOME.x,UNCLE_HOME.z,2.4,dt)){uncle.rotation.y=.45;guitar.visible=true;nextItem()}}
   else if(st==='placed'){moveTo(allana,KID_HOME.x,KID_HOME.z,2.4,dt)&&!talking()&&G.t>.6&&(allana.rotation.y=0,nextItem())}
-  else if(st==='done'){const j=Math.abs(Math.sin(clock*7));allana.userData.body.position.y=j*.22;allana.userData.arms.forEach((a,i)=>a.rotation.z=(i?1:-1)*(2.2+j*.4));face(T.who,allana);
+  else if(st==='done'){const j=Math.abs(Math.sin(clock*7));allana.userData.body.position.y=j*.22;allana.userData.arms.forEach((a,i)=>a.rotation.z=(i?1:-1)*(2.2+j*.4));T.who.rotation.y=-.45;
     if(!talking()&&G.t>1.5){allana.userData.body.position.y=0;if(G.task+1<TASKS.length)setTask(G.task+1);else granEnd()}}
 }
 
@@ -1937,7 +1983,7 @@ function studioView(){
 function studioStep(dt){
   const c=byId(editing),o=c.obj();eSpinHold-=dt;if(eSpinHold<=0&&dragX===null)eSpin+=(Math.sin(clock*.7)*.6-eSpin)*Math.min(1,dt*2);
   o.rotation.set(0,eSpin+(c.dog?-Math.PI/2+.75:0),0);
-  if(c.dog){dogStep(c.dog,0,dt,false)}else if(o.userData.legs){animate(o,0,dt);if(o===uncle){o.userData.body.position.y=0;strum(false)}}
+  if(c.dog){dogStep(c.dog,0,dt,false)}else if(o.userData.legs){if(o===uncle)unpose();animate(o,0,dt);if(o===uncle){o.userData.body.position.y=0;strum(false)}}
   if(editing==='fada'){o.position.y=1.15+Math.sin(clock*3)*.05;wings.forEach((w,i)=>w.rotation.y=(i?1:-1)*Math.sin(clock*9)*.5)}
 }
 R.domElement.addEventListener('pointerdown',e=>{if(editing)dragX=e.clientX});
